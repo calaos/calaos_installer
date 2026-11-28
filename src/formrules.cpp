@@ -479,6 +479,27 @@ FormRules::FormRules(QWidget *parent) :
                 addCalaosIO(p);
             });
 
+    //VELUX windows and roller shutters through a KLF 200 gateway
+    QMenu *klf200_menu = add_menu->addMenu(QIcon(":/img/icon_shutter.png"), "VELUX KLF 200");
+
+    action = klf200_menu->addAction(tr("Window or roller shutter"));
+    action->setIcon(QIcon(":/img/icon_shutter.png"));
+    connect(action, &QAction::triggered, this, [=]()
+            {
+                Params p = {{ "type", "Klf200OutputShutterSmart" },
+                            { "io_type", "output" }};
+                addCalaosIO(p);
+            });
+
+    action = klf200_menu->addAction(tr("Rain sensor"));
+    action->setIcon(QIcon(":/img/icon_inter.png"));
+    connect(action, &QAction::triggered, this, [=]()
+            {
+                Params p = {{ "type", "Klf200InputSwitch" },
+                            { "io_type", "input" }};
+                addCalaosIO(p);
+            });
+
     add_menu->addSeparator();
 
     action = add_menu->addAction(tr("Device from a template..."));
@@ -1825,7 +1846,9 @@ void FormRules::showPopup_tree(const QPoint point)
             }
 
 
-            if (o->get_gui_type() == "shutter" || o->get_gui_type() == "shutter_smart")
+            //Only the Wago shutters can be converted or moved from here: any other type
+            //(KNX, MQTT, GPIO, KLF 200...) stops at "not implemented"
+            if (o->get_param("type") == "WOVolet" || o->get_param("type") == "WOVoletSmart")
             {
                 if (o->get_gui_type() == "shutter_smart")
                 {
@@ -1842,22 +1865,19 @@ void FormRules::showPopup_tree(const QPoint point)
 
                 item_menu.addSeparator();
 
-                if (o->get_param("type") == "WOVolet" || o->get_param("type") == "WOVoletSmart")
-                {
-                    action = item_menu.addAction(tr("Up"));
-                    action->setIcon(QIcon(":/img/icon_shutter.png"));
-                    connect(action, &QAction::triggered, this, &FormRules::itemVoletUp);
+                action = item_menu.addAction(tr("Up"));
+                action->setIcon(QIcon(":/img/icon_shutter.png"));
+                connect(action, &QAction::triggered, this, &FormRules::itemVoletUp);
 
-                    action = item_menu.addAction(tr("Down"));
-                    action->setIcon(QIcon(":/img/icon_shutter.png"));
-                    connect(action, &QAction::triggered, this, &FormRules::itemVoletDown);
+                action = item_menu.addAction(tr("Down"));
+                action->setIcon(QIcon(":/img/icon_shutter.png"));
+                connect(action, &QAction::triggered, this, &FormRules::itemVoletDown);
 
-                    action = item_menu.addAction(tr("Stop"));
-                    action->setIcon(QIcon(":/img/icon_shutter.png"));
-                    connect(action, &QAction::triggered, this, &FormRules::itemVoletStop);
+                action = item_menu.addAction(tr("Stop"));
+                action->setIcon(QIcon(":/img/icon_shutter.png"));
+                connect(action, &QAction::triggered, this, &FormRules::itemVoletStop);
 
-                    item_menu.addSeparator();
-                }
+                item_menu.addSeparator();
             }
 
             if (o->get_gui_type() == "remote_ui")
