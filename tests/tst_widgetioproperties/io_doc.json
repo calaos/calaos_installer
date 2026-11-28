@@ -10,5 +10,13 @@
             {"name": "offset", "type": "float", "mandatory": "false", "readonly": "false", "default": "0", "description": "Offset without any bound."},
             {"name": "ratio", "type": "float", "mandatory": "false", "readonly": "false", "default": "1", "min": "0", "max": "10", "description": "Ratio."}
         ]
+    },
+    "Klf200OutputShutterSmart": {
+        "description": "As the server publishes it: node_id is mandatory and 0 is a valid node.",
+        "parameters": [
+            {"name": "name", "type": "string", "mandatory": "true", "readonly": "false", "description": "Name."},
+            {"name": "node_id", "type": "int", "mandatory": "true", "readonly": "false", "default": "0", "min": "0", "max": "255", "description": "Node ID."},
+            {"name": "time_up", "type": "int", "mandatory": "false", "readonly": "true", "default": "100", "min": "0", "max": "9999", "description": "Not used."}
+        ]
     }
 }

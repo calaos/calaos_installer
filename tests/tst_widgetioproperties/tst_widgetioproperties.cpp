@@ -96,6 +96,10 @@ private slots:
     void absentParameterKeepsTheSchemaBounds();
     void unparsableValueKeepsTheSchemaBounds();
 
+    void absentMandatoryNumberIsWrittenAsShown();
+    void absentMandatoryNumberSetBackToTheShownValueIsWritten();
+    void storedMandatoryNumberIsKept();
+
 };
 
 void tst_WidgetIOProperties::initTestCase()
@@ -296,6 +300,46 @@ void tst_WidgetIOProperties::unparsableValueKeepsTheSchemaBounds()
     QCOMPARE(s->minimum(), 1);
     QCOMPARE(s->maximum(), 355);
     QCOMPARE(stored(w, "address"), QString("abc"));
+}
+
+Params klf200Shutter(const QMap<QString, QString> &extra)
+{
+    Params p;
+    p.Add("type", "Klf200OutputShutterSmart");
+    p.Add("name", "velux");
+    for (auto it = extra.begin();it != extra.end();it++)
+        p.Add(it.key().toStdString(), it.value().toStdString());
+    return p;
+}
+
+void tst_WidgetIOProperties::absentMandatoryNumberIsWrittenAsShown()
+{
+    // node_id has no default: the spin box shows 0, the first node of a KLF 200.
+    // Untouched, it used to stay out of io.xml and the server refused the IO.
+    WidgetIOProperties w(klf200Shutter({}));
+    QSpinBox *s = editor<QSpinBox>(w, "node_id");
+    QVERIFY(s);
+    QCOMPARE(s->value(), 0);
+    QCOMPARE(stored(w, "node_id"), QString("0"));
+}
+
+void tst_WidgetIOProperties::absentMandatoryNumberSetBackToTheShownValueIsWritten()
+{
+    WidgetIOProperties w(klf200Shutter({}));
+    QSpinBox *s = editor<QSpinBox>(w, "node_id");
+    QVERIFY(s);
+    s->setValue(4);
+    QCOMPARE(stored(w, "node_id"), QString("4"));
+    s->setValue(0);
+    QCOMPARE(stored(w, "node_id"), QString("0"));
+}
+
+void tst_WidgetIOProperties::storedMandatoryNumberIsKept()
+{
+    WidgetIOProperties w(klf200Shutter({{"node_id", "7"}}));
+    QCOMPARE(stored(w, "node_id"), QString("7"));
+    // Optional and absent: still not written (the server applies its default).
+    QVERIFY(!w.getParams().Exists("time_up"));
 }
 
 QTEST_MAIN(tst_WidgetIOProperties)

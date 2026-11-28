@@ -7,6 +7,9 @@
 #include <QSpinBox>
 #include <QDoubleSpinBox>
 #include <QComboBox>
+#include <QJsonObject>
+
+#include <set>
 
 #include <Params.h>
 #include <ListeRoom.h>
@@ -84,9 +87,13 @@ private:
 
     std::map<string, UiObject> uiObjectMap;
     std::vector<string> optionalNumbers;
+    // Mandatory numbers absent from the IO: a spin box cannot be empty, so the value it
+    // shows is written even when left untouched (node_id 0 of a KLF 200 node, ...).
+    std::set<string> m_writeShownValue;
 
     void createIOProperties();
     void updateChangedParam(const string &prop, const QString value, const QString pvalue, QLabel *title, QPushButton *revert);
+    void writeShownValueIfMissing(const string &prop, const QJsonObject &jparam, const QString &shown);
     void flagOutOfRange(QAbstractSpinBox *w, QLabel *title, const QString &value, const QString &range);
 };
 
