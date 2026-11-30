@@ -12,18 +12,24 @@ QRegularExpression DialogFlashConsole::s_cursorUp(QStringLiteral("\x1b\\[(\\d*)A
 QRegularExpression DialogFlashConsole::s_eraseLine(QStringLiteral("\x1b\\[\\d*K"));
 
 // "Monospace" is a fontconfig alias: macOS resolves it to a proportional font.
+// systemFont(FixedFont) is Courier New on Windows, so the native terminal font goes first.
 static QFont terminalFont()
 {
     QFont font = QFontDatabase::systemFont(QFontDatabase::FixedFont);
-    if (!QFontInfo(font).fixedPitch())
-    {
 #if defined(Q_OS_MACOS)
-        font.setFamily(QStringLiteral("Menlo"));
+    const QString preferred = QStringLiteral("Menlo");
 #elif defined(Q_OS_WIN)
-        font.setFamily(QStringLiteral("Consolas"));
+    const QString preferred = QStringLiteral("Consolas");
 #else
-        font.setFamily(QStringLiteral("Monospace"));
+    const QString preferred;
 #endif
+    if (!preferred.isEmpty() && QFontDatabase::hasFamily(preferred))
+    {
+        font.setFamily(preferred);
+    }
+    else if (!QFontInfo(font).fixedPitch())
+    {
+        font.setFamily(QStringLiteral("Monospace"));
         font.setStyleHint(QFont::Monospace);
     }
     return font;
@@ -110,6 +116,11 @@ void DialogFlashConsole::startNextCommand()
     QString cmdLine = program;
     for (const QString &arg : args)
         cmdLine += " " + arg;
+
+    // A \r left by the previous process must not overwrite its last line with this header.
+    m_pendingCarriageReturn = false;
+    if (!ui->consoleOutput->document()->lastBlock().text().isEmpty())
+        appendOutput("\n");
     appendOutput("$ " + cmdLine + "\n");
 
     m_process->start(program, args);
@@ -195,15 +206,6 @@ void DialogFlashConsole::appendOutput(const QString &text)
     if (text.isEmpty())
         return;
 
-    // Python on Windows writes every \n as \r\n: a \r followed by \n ends the line,
-    // only a \r followed by text overwrites it. The \n may come in the next read.
-    if (m_pendingCarriageReturn)
-    {
-        m_pendingCarriageReturn = false;
-        if (text.at(0) != '\n')
-            eraseCurrentLine();
-    }
-
     int pos = 0;
     while (pos < text.size())
     {
@@ -225,6 +227,14 @@ void DialogFlashConsole::appendOutput(const QString &text)
         if (nextSpecial > pos)
         {
             QString segment = text.mid(pos, nextSpecial - pos);
+            // Python on Windows writes every \n as \r\n, C stdio may write \r\r\n: a \r
+            // only overwrites the line once text follows it, possibly in a later read.
+            if (m_pendingCarriageReturn)
+            {
+                m_pendingCarriageReturn = false;
+                if (segment.at(0) != '\n')
+                    eraseCurrentLine();
+            }
             ui->consoleOutput->moveCursor(QTextCursor::End);
             ui->consoleOutput->insertAnsiText(segment);
         }
@@ -236,10 +246,7 @@ void DialogFlashConsole::appendOutput(const QString &text)
         if (crPos >= 0 && crPos == nextSpecial)
         {
             pos = crPos + 1;
-            if (pos == text.size())
-                m_pendingCarriageReturn = true;
-            else if (text.at(pos) != '\n')
-                eraseCurrentLine();
+            m_pendingCarriageReturn = true;
         }
         else if (matchUp.hasMatch() && matchUp.capturedStart() == nextSpecial)
         {
