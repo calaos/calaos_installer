@@ -76,9 +76,19 @@ void WidgetIOProperties::updateChangedParam(const string &prop, const QString va
     {
         if (params.Exists(prop))
             changedParams.Add(prop, params[prop]);
+        else if (m_writeShownValue.count(prop))
+            changedParams.Add(prop, value.toUtf8().constData());
         else
             changedParams.Delete(prop);
     }
+}
+
+void WidgetIOProperties::writeShownValueIfMissing(const string &prop, const QJsonObject &jparam, const QString &shown)
+{
+    if (params.Exists(prop) || jparam["mandatory"].toString() != "true")
+        return;
+    m_writeShownValue.insert(prop);
+    changedParams.Add(prop, shown.toUtf8().constData());
 }
 
 void WidgetIOProperties::flagOutOfRange(QAbstractSpinBox *w, QLabel *title, const QString &value, const QString &range)
@@ -216,6 +226,7 @@ void WidgetIOProperties::createIOProperties()
             w->setMaximum(maxV);
             w->setValue(pvalue.toInt());
             layout->addWidget(w, row, 2);
+            writeShownValueIfMissing(prop, jparam, QString::number(w->value()));
 
             UiObject uiObject;
             uiObject.type = UiObjectType::SpinBox;
@@ -286,6 +297,7 @@ void WidgetIOProperties::createIOProperties()
             w->setMaximum(maxV);
             w->setValue(pvalue.toDouble());
             layout->addWidget(w, row, 2);
+            writeShownValueIfMissing(prop, jparam, QString("%1").arg(w->value()));
 
             UiObject uiObject;
             uiObject.type = UiObjectType::DoubleSpinBox;

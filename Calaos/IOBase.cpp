@@ -63,6 +63,7 @@ REGISTER_INPUT(MqttInputAnalog, "analog_in", TINT, "19")
 REGISTER_INPUT(MqttInputString, "string_in", TSTRING, "Test")
 REGISTER_INPUT(MqttInputSwitch, "switch", TBOOL, "true")
 REGISTER_INPUT(ReolinkInputSwitch, "switch", TBOOL, "true")
+REGISTER_INPUT(Klf200InputSwitch, "switch", TBOOL, "true")
 
 
 /* Declare output class/type */
@@ -102,6 +103,7 @@ REGISTER_OUTPUT(MqttOutputLightRGB, "light_rgb", TSTRING, "#FF00FF")
 REGISTER_OUTPUT(MqttOutputAnalog, "analog_out", TINT, "42")
 REGISTER_OUTPUT(MqttOutputString, "string_out", TSTRING, "Test")
 REGISTER_OUTPUT(MqttOutputShutter, "shutter", TSTRING, "true")
+REGISTER_OUTPUT(Klf200OutputShutterSmart, "shutter_smart", TSTRING, "up")
 REGISTER_OUTPUT(RemoteUi, "remote_ui", TSTRING, "Test")
 REGISTER_OUTPUT(RemoteUIOutputRelay, "light", TBOOL, "true")
 

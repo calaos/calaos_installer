@@ -56,6 +56,7 @@ images to USB drives and SD cards.
 | MQTT | Generic MQTT I/O and Zigbee2MQTT |
 | Lighting | Philips Hue, OLA / DMX |
 | Sensors | 1-Wire temperature, GPIO, ping |
+| Shutters / windows | VELUX roller shutters and windows (rain sensor too) through a KLF 200 gateway |
 | Cameras | Axis, Foscam, Planet, Reolink, Synology Surveillance Station, generic MJPEG |
 | Audio / AV | Squeezebox, Roon, A/V receivers |
 | Generic | HTTP/Web I/O, Wake-on-LAN |
