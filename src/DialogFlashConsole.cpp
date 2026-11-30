@@ -5,9 +5,29 @@
 #include <QApplication>
 #include <QMessageBox>
 #include <QTextBlock>
+#include <QFontDatabase>
+#include <QFontInfo>
 
 QRegularExpression DialogFlashConsole::s_cursorUp(QStringLiteral("\x1b\\[(\\d*)A"));
 QRegularExpression DialogFlashConsole::s_eraseLine(QStringLiteral("\x1b\\[\\d*K"));
+
+// "Monospace" is a fontconfig alias: macOS resolves it to a proportional font.
+static QFont terminalFont()
+{
+    QFont font = QFontDatabase::systemFont(QFontDatabase::FixedFont);
+    if (!QFontInfo(font).fixedPitch())
+    {
+#if defined(Q_OS_MACOS)
+        font.setFamily(QStringLiteral("Menlo"));
+#elif defined(Q_OS_WIN)
+        font.setFamily(QStringLiteral("Consolas"));
+#else
+        font.setFamily(QStringLiteral("Monospace"));
+#endif
+        font.setStyleHint(QFont::Monospace);
+    }
+    return font;
+}
 
 DialogFlashConsole::DialogFlashConsole(QWidget *parent)
     : QDialog(parent)
@@ -17,10 +37,7 @@ DialogFlashConsole::DialogFlashConsole(QWidget *parent)
     ui->setupUi(this);
     setWindowFlags(windowFlags() & ~Qt::WindowContextHelpButtonHint);
 
-    // Set monospace font for console
-    QFont monoFont("Monospace", 9);
-    monoFont.setStyleHint(QFont::TypeWriter);
-    ui->consoleOutput->setFont(monoFont);
+    ui->consoleOutput->setFont(terminalFont());
 
     // Dark background for console
     QPalette p = ui->consoleOutput->palette();
@@ -28,10 +45,11 @@ DialogFlashConsole::DialogFlashConsole(QWidget *parent)
     p.setColor(QPalette::Text, QColor(220, 220, 220));
     ui->consoleOutput->setPalette(p);
 
+    // Merged like a terminal: an error on stderr lands where it happened, not
+    // between two halves of a progress line.
+    m_process->setProcessChannelMode(QProcess::MergedChannels);
     connect(m_process, &QProcess::readyReadStandardOutput,
-            this, &DialogFlashConsole::onReadyReadStdout);
-    connect(m_process, &QProcess::readyReadStandardError,
-            this, &DialogFlashConsole::onReadyReadStderr);
+            this, &DialogFlashConsole::onReadyReadOutput);
     connect(m_process, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished),
             this, &DialogFlashConsole::onProcessFinished);
 
@@ -94,20 +112,13 @@ void DialogFlashConsole::startNextCommand()
         cmdLine += " " + arg;
     appendOutput("$ " + cmdLine + "\n");
 
-    m_process->setProcessChannelMode(QProcess::SeparateChannels);
     m_process->start(program, args);
     m_process->closeWriteChannel();
 }
 
-void DialogFlashConsole::onReadyReadStdout()
+void DialogFlashConsole::onReadyReadOutput()
 {
     QString text = QString::fromUtf8(m_process->readAllStandardOutput());
-    appendOutput(text);
-}
-
-void DialogFlashConsole::onReadyReadStderr()
-{
-    QString text = QString::fromUtf8(m_process->readAllStandardError());
     appendOutput(text);
 }
 
@@ -181,6 +192,18 @@ void DialogFlashConsole::appendOutput(const QString &text)
     // \033[nA (cursor up), \033[K / \033[2K (erase line), \r (carriage return)
     // Color codes within text segments are handled by appendAnsiText().
 
+    if (text.isEmpty())
+        return;
+
+    // Python on Windows writes every \n as \r\n: a \r followed by \n ends the line,
+    // only a \r followed by text overwrites it. The \n may come in the next read.
+    if (m_pendingCarriageReturn)
+    {
+        m_pendingCarriageReturn = false;
+        if (text.at(0) != '\n')
+            eraseCurrentLine();
+    }
+
     int pos = 0;
     while (pos < text.size())
     {
@@ -212,12 +235,11 @@ void DialogFlashConsole::appendOutput(const QString &text)
         // Handle the special sequence at nextSpecial
         if (crPos >= 0 && crPos == nextSpecial)
         {
-            // \r: erase current line content, subsequent text overwrites it
-            eraseCurrentLine();
             pos = crPos + 1;
-            // Skip \n right after \r
-            if (pos < text.size() && text[pos] == '\n')
-                pos++;
+            if (pos == text.size())
+                m_pendingCarriageReturn = true;
+            else if (text.at(pos) != '\n')
+                eraseCurrentLine();
         }
         else if (matchUp.hasMatch() && matchUp.capturedStart() == nextSpecial)
         {

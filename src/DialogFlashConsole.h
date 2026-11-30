@@ -35,8 +35,7 @@ protected:
     void closeEvent(QCloseEvent *event) override;
 
 private slots:
-    void onReadyReadStdout();
-    void onReadyReadStderr();
+    void onReadyReadOutput();
     void onProcessFinished(int exitCode, QProcess::ExitStatus exitStatus);
     void onCopyLog();
     void onCancelClicked();
@@ -56,6 +55,7 @@ private:
     QProcess *m_process;
     bool m_flashing = false;
     bool m_success = false;
+    bool m_pendingCarriageReturn = false;
 
     // For sequential commands
     QList<QPair<QString, QStringList>> m_commands;
