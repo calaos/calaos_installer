@@ -8907,12 +8907,20 @@
     "RemoteUI": {
         "actions": [
             {
+                "description": "Remove the screensaver timeout set by a rule: the installer value is used again",
+                "name": "reset_screensaver_timeout"
+            },
+            {
                 "description": "Set screen brightness (0-100)",
                 "name": "set_brightness X"
             },
             {
                 "description": "Navigate to a specific page by id",
                 "name": "set_page page_id"
+            },
+            {
+                "description": "Set screensaver timeout in seconds (0-86400, 0 disables it). Overrides the installer value, even after a restart, until reset_screensaver_timeout",
+                "name": "set_screensaver_timeout N"
             },
             {
                 "description": "Show a notification on screen",

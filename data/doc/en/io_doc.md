@@ -1981,8 +1981,10 @@ visible | Visible | bool | no | Display the Input/Output on all user interfaces 
 ## Actions of RemoteUI
 Name | Description
 ---- | -----------
-set_brightness X | Set screen brightness (0-100) 
+reset_screensaver_timeout | Remove the screensaver timeout set by a rule: the installer value is used again 
+ set_brightness X | Set screen brightness (0-100) 
  set_page page_id | Navigate to a specific page by id 
+ set_screensaver_timeout N | Set screensaver timeout in seconds (0-86400, 0 disables it). Overrides the installer value, even after a restart, until reset_screensaver_timeout 
  show_notif message | Show a notification on screen 
  
 
