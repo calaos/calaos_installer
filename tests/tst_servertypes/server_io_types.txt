@@ -19,8 +19,6 @@ InputTimer
 InternalBool
 InternalInt
 InternalString
-Klf200InputSwitch
-Klf200OutputShutterSmart
 KNXInputAnalog
 KNXInputSwitch
 KNXInputSwitchLongPress
@@ -32,6 +30,8 @@ KNXOutputLightDimmer
 KNXOutputLightRGB
 KNXOutputShutter
 KNXOutputShutterSmart
+Klf200InputSwitch
+Klf200OutputShutterSmart
 MqttInputAnalog
 MqttInputString
 MqttInputSwitch
