@@ -117,8 +117,8 @@ void DialogFlashConsole::startNextCommand()
     for (const QString &arg : args)
         cmdLine += " " + arg;
 
-    // A \r left by the previous process must not overwrite its last line with this header.
-    m_pendingCarriageReturn = false;
+    // Close the previous command's last line, so that a \r it left pending cannot let
+    // this header overwrite it.
     if (!ui->consoleOutput->document()->lastBlock().text().isEmpty())
         appendOutput("\n");
     appendOutput("$ " + cmdLine + "\n");
