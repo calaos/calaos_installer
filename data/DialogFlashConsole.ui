@@ -48,12 +48,6 @@
      <property name="readOnly">
       <bool>true</bool>
      </property>
-     <property name="font">
-      <font>
-       <family>Monospace</family>
-       <pointsize>9</pointsize>
-      </font>
-     </property>
      <property name="lineWrapMode">
       <enum>QPlainTextEdit::NoWrap</enum>
      </property>

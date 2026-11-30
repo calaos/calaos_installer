@@ -154,6 +154,9 @@ QT_QPA_PLATFORM=offscreen ./tst_projectmanager/tst_projectmanager -v2 ioRoundTri
   `tests/tst_flashtoolmanager/` covers `FlashToolManager` (atomic install, hostile archives,
   confirmation and remembered refusal, failure report); `tests/tst_toolupdateprompt/` covers
   the update dialogs (`src/ToolUpdatePrompt.*`: network text shown as plain text).
+  `tests/tst_flashconsole/` runs its own executable as a fake esptool behind
+  `DialogFlashConsole`: Windows `\r\n` line ends, `\r` progress lines overwritten in place,
+  a `\r\n` split over two reads, stderr merged, fixed-pitch console font.
 - To add a suite: create `tests/tst_<name>/tst_<name>.pro` (copy `tst_projectmanager`) and
   add it to `SUBDIRS` in `tests/tests.pro`.
 - CI (`.github/workflows/pr_ci.yml`) builds the application and runs these tests on every
