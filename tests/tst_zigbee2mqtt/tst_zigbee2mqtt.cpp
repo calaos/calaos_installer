@@ -37,10 +37,15 @@ QByteArray lamp(const QJsonArray &features)
                                                   { "definition", def } } }).toJson(QJsonDocument::Compact);
 }
 
-QJsonObject state(const QString &prop = "state")
+QJsonObject state(const QString &prop = "state", const QString &on = "ON", const QString &off = "OFF")
 {
     return { { "type", "binary" }, { "name", "state" }, { "property", prop },
-             { "value_on", "ON" }, { "value_off", "OFF" } };
+             { "value_on", on }, { "value_off", off } };
+}
+
+QJsonObject colorXy()
+{
+    return { { "type", "composite" }, { "name", "color_xy" }, { "property", "color" } };
 }
 
 QJsonObject brightness(int max = 0)
@@ -65,6 +70,10 @@ private slots:
     void aDimmerLampGetsTheScaleAndTheStateParameters();
     void aDimmerLampWithoutStateHasNoStateParameters();
     void theScaleFollowsValueMax();
+    void anOnOffLampBecomesAPlainLight();
+    void aColorLampWithStateGetsTheStateParameters();
+    void aColorLampWithoutStateHasNoStateParameters();
+    void nonStandardStateValuesAreUsedAsIs();
 
 private:
     Params pick(const QByteArray &devs);
@@ -237,6 +246,53 @@ void tst_Zigbee2mqtt::theScaleFollowsValueMax()
     QCOMPARE(QString::fromStdString(p["out_expr"]), QString("x * 1"));
     QCOMPARE(QString::fromStdString(p["path_state"]), QString("power"));
     QCOMPARE(QString::fromStdString(p["data_on"]), QString("{\"power\": \"ON\"}"));
+}
+
+void tst_Zigbee2mqtt::anOnOffLampBecomesAPlainLight()
+{
+    Params p = pick(lamp({ state() }));
+    QCOMPARE(QString::fromStdString(p["type"]), QString("MqttOutputLight"));
+    QCOMPARE(QString::fromStdString(p["path"]), QString("state"));
+    QCOMPARE(QString::fromStdString(p["data"]), QString("{\"state\": \"__##VALUE##__\"}"));
+    QCOMPARE(QString::fromStdString(p["on_value"]), QString("ON"));
+    QCOMPARE(QString::fromStdString(p["off_value"]), QString("OFF"));
+    QVERIFY(!p.Exists("in_expr"));
+}
+
+void tst_Zigbee2mqtt::aColorLampWithStateGetsTheStateParameters()
+{
+    Params p = pick(lamp({ state(), brightness(), colorXy() }));
+    QCOMPARE(QString::fromStdString(p["type"]), QString("MqttOutputLightRGB"));
+    QCOMPARE(QString::fromStdString(p["path_brightness"]), QString("brightness"));
+    QCOMPARE(QString::fromStdString(p["path_state"]), QString("state"));
+    QCOMPARE(QString::fromStdString(p["on_value"]), QString("ON"));
+    QCOMPARE(QString::fromStdString(p["off_value"]), QString("OFF"));
+    QCOMPARE(QString::fromStdString(p["data_on"]), QString("{\"state\": \"ON\"}"));
+    QCOMPARE(QString::fromStdString(p["data_off"]), QString("{\"state\": \"OFF\"}"));
+    QVERIFY(!p.Exists("in_expr"));
+    QVERIFY(!p.Exists("out_expr"));
+}
+
+void tst_Zigbee2mqtt::aColorLampWithoutStateHasNoStateParameters()
+{
+    Params p = pick(lamp({ brightness(), colorXy() }));
+    QCOMPARE(QString::fromStdString(p["type"]), QString("MqttOutputLightRGB"));
+    for (const char *k: { "path_state", "on_value", "off_value", "data_on", "data_off" })
+        QVERIFY2(!p.Exists(k), k);
+}
+
+void tst_Zigbee2mqtt::nonStandardStateValuesAreUsedAsIs()
+{
+    Params onoff = pick(lamp({ state("power", "on", "off") }));
+    QCOMPARE(QString::fromStdString(onoff["on_value"]), QString("on"));
+    QCOMPARE(QString::fromStdString(onoff["off_value"]), QString("off"));
+    QCOMPARE(QString::fromStdString(onoff["path"]), QString("power"));
+
+    Params rgb = pick(lamp({ state("power", "1", "0"), brightness(), colorXy() }));
+    QCOMPARE(QString::fromStdString(rgb["on_value"]), QString("1"));
+    QCOMPARE(QString::fromStdString(rgb["off_value"]), QString("0"));
+    QCOMPARE(QString::fromStdString(rgb["data_on"]), QString("{\"power\": \"1\"}"));
+    QCOMPARE(QString::fromStdString(rgb["data_off"]), QString("{\"power\": \"0\"}"));
 }
 
 QTEST_MAIN(tst_Zigbee2mqtt)
