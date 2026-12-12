@@ -1,6 +1,7 @@
 #include <QtTest>
 #include <QLineEdit>
 #include <QMessageBox>
+#include <QDialogButtonBox>
 #include <QPushButton>
 #include <QSpinBox>
 #include <QStandardItemModel>
@@ -28,6 +29,28 @@ QByteArray devices(const QStringList &names)
     return QJsonDocument(a).toJson(QJsonDocument::Compact);
 }
 
+QByteArray lamp(const QJsonArray &features)
+{
+    const QJsonObject expose{ { "type", "light" }, { "features", features } };
+    const QJsonObject def{ { "vendor", "IKEA" }, { "description", "Bulb" }, { "exposes", QJsonArray{ expose } } };
+    return QJsonDocument(QJsonArray{ QJsonObject{ { "type", "Router" }, { "friendly_name", "salon" },
+                                                  { "definition", def } } }).toJson(QJsonDocument::Compact);
+}
+
+QJsonObject state(const QString &prop = "state")
+{
+    return { { "type", "binary" }, { "name", "state" }, { "property", prop },
+             { "value_on", "ON" }, { "value_off", "OFF" } };
+}
+
+QJsonObject brightness(int max = 0)
+{
+    QJsonObject o{ { "type", "numeric" }, { "name", "brightness" }, { "property", "brightness" } };
+    if (max)
+        o["value_max"] = max;
+    return o;
+}
+
 }
 
 class tst_Zigbee2mqtt: public QObject
@@ -39,8 +62,12 @@ private slots:
     void theDevicesOfTheBridgeAreListed();
     void aBrokerErrorIsShown();
     void theBrokerIsRememberedOnceItTakesTheUser();
+    void aDimmerLampGetsTheScaleAndTheStateParameters();
+    void aDimmerLampWithoutStateHasNoStateParameters();
+    void theScaleFollowsValueMax();
 
 private:
+    Params pick(const QByteArray &devs);
     QTemporaryDir m_settingsDir;
 
     void fill(DialogZigbee2mqtt &d, quint16 port, const QString &user, const QString &password);
@@ -158,6 +185,58 @@ void tst_Zigbee2mqtt::theBrokerIsRememberedOnceItTakesTheUser()
     QTRY_COMPARE(shown, QString("The broker at 127.0.0.1:%1 does not let this user read those topics.").arg(port));
     QCOMPARE(ConfigOptions::Instance().getMqttBrokerHost(), QString("127.0.0.1"));
     QCOMPARE(ConfigOptions::Instance().getMqttBrokerUser(), QString("zb"));
+}
+
+Params tst_Zigbee2mqtt::pick(const QByteArray &devs)
+{
+    FakeMqttBroker broker;
+    broker.retained << qMakePair(QString("zigbee2mqtt/bridge/devices"), devs);
+    const quint16 port = broker.start();
+
+    DialogZigbee2mqtt d;
+    d.show();
+    fill(d, port, "", "");
+    QTest::mouseClick(d.findChild<QPushButton *>("pushButtonConnect"), Qt::LeftButton);
+    auto *tree = d.findChild<QTreeView *>("treeDevices");
+    auto *model = qobject_cast<QStandardItemModel *>(tree->model());
+    if (!QTest::qWaitFor([&] { return model->rowCount() == 1; }))
+        return Params();
+    tree->setCurrentIndex(model->item(0)->child(0)->index());
+    d.findChild<QDialogButtonBox *>("buttonBox")->button(QDialogButtonBox::Ok)->click();
+    return d.getIOParam();
+}
+
+void tst_Zigbee2mqtt::aDimmerLampGetsTheScaleAndTheStateParameters()
+{
+    Params p = pick(lamp({ state(), brightness() }));
+    QCOMPARE(QString::fromStdString(p["type"]), QString("MqttOutputLightDimmer"));
+    QCOMPARE(QString::fromStdString(p["path"]), QString("brightness"));
+    QCOMPARE(QString::fromStdString(p["data"]), QString("{\"brightness\": \"__##VALUE##__\"}"));
+    QCOMPARE(QString::fromStdString(p["in_expr"]), QString("x / 2.54"));
+    QCOMPARE(QString::fromStdString(p["out_expr"]), QString("x * 2.54"));
+    QCOMPARE(QString::fromStdString(p["path_state"]), QString("state"));
+    QCOMPARE(QString::fromStdString(p["on_value"]), QString("ON"));
+    QCOMPARE(QString::fromStdString(p["off_value"]), QString("OFF"));
+    QCOMPARE(QString::fromStdString(p["data_on"]), QString("{\"state\": \"ON\"}"));
+    QCOMPARE(QString::fromStdString(p["data_off"]), QString("{\"state\": \"OFF\"}"));
+}
+
+void tst_Zigbee2mqtt::aDimmerLampWithoutStateHasNoStateParameters()
+{
+    Params p = pick(lamp({ brightness() }));
+    QCOMPARE(QString::fromStdString(p["type"]), QString("MqttOutputLightDimmer"));
+    QCOMPARE(QString::fromStdString(p["out_expr"]), QString("x * 2.54"));
+    for (const char *k: { "path_state", "on_value", "off_value", "data_on", "data_off" })
+        QVERIFY2(!p.Exists(k), k);
+}
+
+void tst_Zigbee2mqtt::theScaleFollowsValueMax()
+{
+    Params p = pick(lamp({ state("power"), brightness(100) }));
+    QCOMPARE(QString::fromStdString(p["in_expr"]), QString("x / 1"));
+    QCOMPARE(QString::fromStdString(p["out_expr"]), QString("x * 1"));
+    QCOMPARE(QString::fromStdString(p["path_state"]), QString("power"));
+    QCOMPARE(QString::fromStdString(p["data_on"]), QString("{\"power\": \"ON\"}"));
 }
 
 QTEST_MAIN(tst_Zigbee2mqtt)

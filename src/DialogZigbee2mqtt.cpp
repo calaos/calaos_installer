@@ -238,6 +238,30 @@ void DialogZigbee2mqtt::on_buttonBox_accepted()
 
             paramDevice.Add("data", data.toStdString());
             paramDevice.Add("path", feature["property"].toString().toStdString());
+
+            //Calaos dimmers are 0-100, zigbee2mqtt brightness is 0-value_max (254 by default).
+            const double factor = feature["value_max"].toDouble(254) / 100.0;
+            const QString factorStr = QString::number(factor, 'g', 6);
+            paramDevice.Add("in_expr", ("x / " + factorStr).toStdString());
+            paramDevice.Add("out_expr", ("x * " + factorStr).toStdString());
+
+            if (hasFeature(expose["features"].toArray(), "state"))
+            {
+                QJsonObject st = getFeature(expose["features"].toArray(), "state");
+                const QString prop = st["property"].toString("state");
+                const QString on = st["value_on"].toString("ON");
+                const QString off = st["value_off"].toString("OFF");
+                auto stateData = [&](const QString &v)
+                {
+                    return QStringLiteral("{\"%1\": \"%2\"}").arg(prop, v).toStdString();
+                };
+
+                paramDevice.Add("path_state", prop.toStdString());
+                paramDevice.Add("on_value", on.toStdString());
+                paramDevice.Add("off_value", off.toStdString());
+                paramDevice.Add("data_on", stateData(on));
+                paramDevice.Add("data_off", stateData(off));
+            }
         }
     }
 
