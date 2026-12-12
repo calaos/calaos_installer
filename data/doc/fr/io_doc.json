@@ -6774,6 +6774,20 @@
                 "type": "string"
             },
             {
+                "description": "Payload published to switch the light off, for example {\"state\": \"OFF\"}. Without it, a brightness of 0 is published.",
+                "mandatory": "false",
+                "name": "data_off",
+                "readonly": "false",
+                "type": "string"
+            },
+            {
+                "description": "Payload published to switch the light on, for example {\"state\": \"ON\"}. Without it, the last brightness is published.",
+                "mandatory": "false",
+                "name": "data_on",
+                "readonly": "false",
+                "type": "string"
+            },
+            {
                 "default": "true",
                 "description": "Activez l'entr\u00e9e/sortie. Vrai par d\u00e9faut. Ce param\u00e8tre est ajout\u00e9 s'il n'est pas trouv\u00e9 dans la configuration.",
                 "label": "Activ\u00e9",
@@ -6886,6 +6900,20 @@
                 "type": "bool"
             },
             {
+                "description": "Value of the state read with `path_state` that means OFF. Default: OFF",
+                "mandatory": "false",
+                "name": "off_value",
+                "readonly": "false",
+                "type": "string"
+            },
+            {
+                "description": "Value of the state read with `path_state` that means ON. Default: ON",
+                "mandatory": "false",
+                "name": "on_value",
+                "readonly": "false",
+                "type": "string"
+            },
+            {
                 "description": "Use a mathematical expression to convert the value of the percentage into a raw value. The variable `x` is replaced with the percent value. For example, if you want to convert a percent value of 0-100 to a brightness of 0-254, you can use `x * 2.54`.",
                 "mandatory": "false",
                 "name": "out_expr",
@@ -6903,6 +6931,13 @@
                 "description": "The path where to find the value in the mqtt payload. If payload if JSON, informations will be extracted depending on the path. Array indices are their own path segment, written between square brackets: for example weather/[0]/description reads the description value of the first element of the weather array. if payload is simple json, just try to use the key of the value you want to read, for example : {\"temperature\":14.23} use \"temperature\" as path",
                 "mandatory": "true",
                 "name": "path",
+                "readonly": "false",
+                "type": "string"
+            },
+            {
+                "description": "Path of the on/off state in the received message (for example `state` with zigbee2mqtt). When the state is `off_value` the dimmer is at 0, whatever the brightness reported.",
+                "mandatory": "false",
+                "name": "path_state",
                 "readonly": "false",
                 "type": "string"
             },
@@ -7132,6 +7167,20 @@
                 "type": "string"
             },
             {
+                "description": "Payload published to switch the light off, for example {\"state\": \"OFF\"}. Without it, a black color is published.",
+                "mandatory": "false",
+                "name": "data_off",
+                "readonly": "false",
+                "type": "string"
+            },
+            {
+                "description": "Payload published to switch the light on, for example {\"state\": \"ON\"}. Published before the color when the light goes from off to on.",
+                "mandatory": "false",
+                "name": "data_on",
+                "readonly": "false",
+                "type": "string"
+            },
+            {
                 "default": "true",
                 "description": "Activez l'entr\u00e9e/sortie. Vrai par d\u00e9faut. Ce param\u00e8tre est ajout\u00e9 s'il n'est pas trouv\u00e9 dans la configuration.",
                 "label": "Activ\u00e9",
@@ -7237,6 +7286,20 @@
                 "type": "bool"
             },
             {
+                "description": "Value of the state read with `path_state` that means OFF. Default: OFF",
+                "mandatory": "false",
+                "name": "off_value",
+                "readonly": "false",
+                "type": "string"
+            },
+            {
+                "description": "Value of the state read with `path_state` that means ON. Default: ON",
+                "mandatory": "false",
+                "name": "on_value",
+                "readonly": "false",
+                "type": "string"
+            },
+            {
                 "description": "Mot de passe \u00e0 utiliser pour l'authentification avec le broker MQTT. L'utilisateur doit \u00eatre d\u00e9fini dans ce cas.",
                 "mandatory": "false",
                 "name": "password",
@@ -7254,6 +7317,13 @@
                 "description": "The path where to found the brightness value in the mqtt payload. If payload if JSON, informations will be extracted depending on the path. for example 'brightness'",
                 "mandatory": "true",
                 "name": "path_brightness",
+                "readonly": "false",
+                "type": "string"
+            },
+            {
+                "description": "Path of the on/off state in the received message (for example `state` with zigbee2mqtt). When the state is `off_value` the light is off, whatever the color reported.",
+                "mandatory": "false",
+                "name": "path_state",
                 "readonly": "false",
                 "type": "string"
             },
