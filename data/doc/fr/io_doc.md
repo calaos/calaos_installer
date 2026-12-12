@@ -1486,6 +1486,8 @@ connected_status_expr |  | string | no | If the connected status value is not di
 connected_status_path |  | string | no | The path where to find the connected status in the mqtt payload. If payload if JSON, informations will be extracted depending on the path. Array indices are their own path segment, written between square brackets: for example weather/[0]/description reads the description value of the first element of the weather array. If payload is simple json, just try to use the key of the value you want to read, for example : {"connected":true} use "connected" as path. The value should be a boolean. Use connected_status_expr to convert to a boolean
 connected_status_topic |  | string | no | The topic on witch to publish the connected status of the sensor. If not set, no connected status will be reported.
 data |  | string | yes | The data sent when publishing to topic. The __##VALUE##__ contained in data is substituted with the state (integer value) to be sent.
+data_off |  | string | no | Payload published to switch the light off, for example {"state": "OFF"}. Without it, a brightness of 0 is published.
+data_on |  | string | no | Payload published to switch the light on, for example {"state": "ON"}. Without it, the last brightness is published.
 enabled | Activé | bool | no | Activez l'entrée/sortie. Vrai par défaut. Ce paramètre est ajouté s'il n'est pas trouvé dans la configuration.
 gui_type | Type d'affichage | string | no | Type graphique interne pour tous les objets calaos. Paramètre en lecture seule, définit automatiquement
 host |  | string | no | Adresse IP du broker MQTT auquel se connecter. La valeur par défaut est 127.0.0.1.
@@ -1500,9 +1502,12 @@ logged | InfluxDB | bool | no | Si activé, et si influxdb est activé dans loca
 name | Nom | string | yes | Nom de l'entrée/sortie.
 notif_battery |  | bool | no | If set, a notification will be sent when the battery level drops below 30%. This is only used if the battery_topic is set.
 notif_connected |  | bool | no | If set, a notification will be sent when the connected status changes. This is only used if the connected_status_topic is set.
+off_value |  | string | no | Value of the state read with `path_state` that means OFF. Default: OFF
+on_value |  | string | no | Value of the state read with `path_state` that means ON. Default: ON
 out_expr |  | string | no | Use a mathematical expression to convert the value of the percentage into a raw value. The variable `x` is replaced with the percent value. For example, if you want to convert a percent value of 0-100 to a brightness of 0-254, you can use `x * 2.54`.
 password |  | string | no | Mot de passe à utiliser pour l'authentification avec le broker MQTT. L'utilisateur doit être défini dans ce cas.
 path |  | string | yes | The path where to find the value in the mqtt payload. If payload if JSON, informations will be extracted depending on the path. Array indices are their own path segment, written between square brackets: for example weather/[0]/description reads the description value of the first element of the weather array. if payload is simple json, just try to use the key of the value you want to read, for example : {"temperature":14.23} use "temperature" as path
+path_state |  | string | no | Path of the on/off state in the received message (for example `state` with zigbee2mqtt). When the state is `off_value` the dimmer is at 0, whatever the brightness reported.
 port |  | int | no | Port TCP du broker MQTT. La valeur par défaut est 1883
 topic_pub |  | string | yes | Sujet sur lequel publier.
 topic_sub |  | string | yes | Sujet auquel s'abonner.
@@ -1558,6 +1563,8 @@ connected_status_expr |  | string | no | If the connected status value is not di
 connected_status_path |  | string | no | The path where to find the connected status in the mqtt payload. If payload if JSON, informations will be extracted depending on the path. Array indices are their own path segment, written between square brackets: for example weather/[0]/description reads the description value of the first element of the weather array. If payload is simple json, just try to use the key of the value you want to read, for example : {"connected":true} use "connected" as path. The value should be a boolean. Use connected_status_expr to convert to a boolean
 connected_status_topic |  | string | no | The topic on witch to publish the connected status of the sensor. If not set, no connected status will be reported.
 data |  | string | yes | The data sent when publishing color to topic. The __##VALUE_R##__  __##VALUE_G##__  __##VALUE_B##__ or __##VALUE_HEX##__ or __##VALUE_X##__ __##VALUE_Y##__ __##VALUE_BRIGHTNESS##__ contained in data is substituted with the color (integer value or #RRGGBB string value) to be sent.
+data_off |  | string | no | Payload published to switch the light off, for example {"state": "OFF"}. Without it, a black color is published.
+data_on |  | string | no | Payload published to switch the light on, for example {"state": "ON"}. Published before the color when the light goes from off to on.
 enabled | Activé | bool | no | Activez l'entrée/sortie. Vrai par défaut. Ce paramètre est ajouté s'il n'est pas trouvé dans la configuration.
 gui_type | Type d'affichage | string | no | Type graphique interne pour tous les objets calaos. Paramètre en lecture seule, définit automatiquement
 host |  | string | no | Adresse IP du broker MQTT auquel se connecter. La valeur par défaut est 127.0.0.1.
@@ -1571,9 +1578,12 @@ logged | InfluxDB | bool | no | Si activé, et si influxdb est activé dans loca
 name | Nom | string | yes | Nom de l'entrée/sortie.
 notif_battery |  | bool | no | If set, a notification will be sent when the battery level drops below 30%. This is only used if the battery_topic is set.
 notif_connected |  | bool | no | If set, a notification will be sent when the connected status changes. This is only used if the connected_status_topic is set.
+off_value |  | string | no | Value of the state read with `path_state` that means OFF. Default: OFF
+on_value |  | string | no | Value of the state read with `path_state` that means ON. Default: ON
 password |  | string | no | Mot de passe à utiliser pour l'authentification avec le broker MQTT. L'utilisateur doit être défini dans ce cas.
 path |  | string | yes | The path where to find the value in the mqtt payload. If payload if JSON, informations will be extracted depending on the path. Array indices are their own path segment, written between square brackets: for example weather/[0]/description reads the description value of the first element of the weather array. if payload is simple json, just try to use the key of the value you want to read, for example : {"temperature":14.23} use "temperature" as path
 path_brightness |  | string | yes | The path where to found the brightness value in the mqtt payload. If payload if JSON, informations will be extracted depending on the path. for example 'brightness'
+path_state |  | string | no | Path of the on/off state in the received message (for example `state` with zigbee2mqtt). When the state is `off_value` the light is off, whatever the color reported.
 path_x |  | string | yes | The path where to found the X (X/Y Color space) value in the mqtt payload. If payload if JSON, informations will be extracted depending on the path. for example color/x, try to read the x value from the color object.
 path_y |  | string | yes | The path where to found the Y (X/Y Color space) value in the mqtt payload. If payload if JSON, informations will be extracted depending on the path. for example color/y, try to read the y value from the color object.
 port |  | int | no | Port TCP du broker MQTT. La valeur par défaut est 1883
