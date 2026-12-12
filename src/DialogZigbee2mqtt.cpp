@@ -8,6 +8,40 @@
 
 const char *DialogZigbee2mqtt::kDevicesTopic = "zigbee2mqtt/bridge/devices";
 
+namespace
+{
+
+// value_on/value_off are strings for ON/OFF lights but can be bool or number on other exposes.
+QString valueText(const QJsonValue &v, const QString &def)
+{
+    if (v.isUndefined() || v.isNull())
+        return def;
+    if (v.isString())
+        return v.toString();
+    if (v.isBool())
+        return v.toBool() ? "true" : "false";
+    return QString::number(v.toDouble(), 'g', 15);
+}
+
+// JSON text of a payload value: quoted for strings only.
+bool isLiteral(const QJsonValue &v)
+{
+    return v.isBool() || v.isDouble();
+}
+
+QString valuePayload(const QJsonValue &v, const QString &def)
+{
+    const QString t = valueText(v, def);
+    return isLiteral(v) ? t : QStringLiteral("\"%1\"").arg(t);
+}
+
+QString valuePlaceholder(const QJsonValue &v)
+{
+    return isLiteral(v) ? "__##VALUE##__" : "\"__##VALUE##__\"";
+}
+
+}
+
 DialogZigbee2mqtt::DialogZigbee2mqtt(QWidget *parent)
     : QDialog(parent)
     , ui(new Ui::DialogZigbee2mqtt)
@@ -191,11 +225,12 @@ void DialogZigbee2mqtt::on_buttonBox_accepted()
         if (expose["features"].toArray().size() > 0)
             feature = expose["features"].toArray().at(0).toObject();
 
-        paramDevice.Add("on_value", feature["value_on"].toString().toStdString());
-        paramDevice.Add("off_value", feature["value_off"].toString().toStdString());
+        paramDevice.Add("on_value", valueText(feature["value_on"], "").toStdString());
+        paramDevice.Add("off_value", valueText(feature["value_off"], "").toStdString());
 
-        QString data = QStringLiteral("{\"%1\": \"__##VALUE##__\"}")
-                           .arg(feature["property"].toString());
+        QString data = QStringLiteral("{\"%1\": %2}")
+                           .arg(feature["property"].toString(),
+                                valuePlaceholder(feature["value_on"]));
 
         paramDevice.Add("data", data.toStdString());
         paramDevice.Add("path", feature["property"].toString().toStdString());
@@ -209,23 +244,22 @@ void DialogZigbee2mqtt::on_buttonBox_accepted()
         const QJsonArray features = expose["features"].toArray();
         const bool hasState = hasFeature(features, "state");
 
-        // Adds the state read path and the on/off commands shared by dimmer and RGB lights.
         auto addStateParams = [&]()
         {
             QJsonObject st = getFeature(features, "state");
             const QString prop = st["property"].toString("state");
-            const QString on = st["value_on"].toString("ON");
-            const QString off = st["value_off"].toString("OFF");
-            auto stateData = [&](const QString &v)
+            const QString on = valueText(st["value_on"], "ON");
+            const QString off = valueText(st["value_off"], "OFF");
+            auto stateData = [&](const QJsonValue &v, const QString &def)
             {
-                return QStringLiteral("{\"%1\": \"%2\"}").arg(prop, v).toStdString();
+                return QStringLiteral("{\"%1\": %2}").arg(prop, valuePayload(v, def)).toStdString();
             };
 
             paramDevice.Add("path_state", prop.toStdString());
             paramDevice.Add("on_value", on.toStdString());
             paramDevice.Add("off_value", off.toStdString());
-            paramDevice.Add("data_on", stateData(on));
-            paramDevice.Add("data_off", stateData(off));
+            paramDevice.Add("data_on", stateData(st["value_on"], "ON"));
+            paramDevice.Add("data_off", stateData(st["value_off"], "OFF"));
         };
 
         if (hasFeature(features, "color_xy"))
@@ -239,8 +273,8 @@ void DialogZigbee2mqtt::on_buttonBox_accepted()
 
             paramDevice.Add("data", data.toStdString());
             paramDevice.Add("path_brightness", feature["property"].toString().toStdString());
-            paramDevice.Add("path_x", "color/y");
-            paramDevice.Add("path_y", "color/x");
+            paramDevice.Add("path_x", "color/x");
+            paramDevice.Add("path_y", "color/y");
 
             if (hasState)
                 addStateParams();
@@ -252,9 +286,11 @@ void DialogZigbee2mqtt::on_buttonBox_accepted()
             const QString prop = st["property"].toString("state");
 
             paramDevice.Add("type", "MqttOutputLight");
-            paramDevice.Add("on_value", st["value_on"].toString("ON").toStdString());
-            paramDevice.Add("off_value", st["value_off"].toString("OFF").toStdString());
-            paramDevice.Add("data", QStringLiteral("{\"%1\": \"__##VALUE##__\"}").arg(prop).toStdString());
+            paramDevice.Add("on_value", valueText(st["value_on"], "ON").toStdString());
+            paramDevice.Add("off_value", valueText(st["value_off"], "OFF").toStdString());
+            // The server substitutes on_value/off_value for the placeholder: quote it only for strings.
+            paramDevice.Add("data", QStringLiteral("{\"%1\": %2}")
+                                        .arg(prop, valuePlaceholder(st["value_on"])).toStdString());
             paramDevice.Add("path", prop.toStdString());
         }
         else
@@ -399,17 +435,16 @@ void DialogZigbee2mqtt::addDevice(const QJsonObject &device)
         else if (obj["type"].toString() == "switch" ||
                  obj["type"].toString() == "lock")
             itemChild = new QStandardItem("Light output");
-        else if (obj["type"].toString() == "light") //most likely a Dimmer or RGB
+        else if (obj["type"].toString() == "light")
         {
-            //check if it has required features
-            if (hasFeature(obj["features"].toArray(), "state") &&
-                hasFeature(obj["features"].toArray(), "brightness"))
-            {
-                if (hasFeature(obj["features"].toArray(), "color_xy"))
-                    itemChild = new QStandardItem("RGB");
-                else
-                    itemChild = new QStandardItem("Dimmer");
-            }
+            // Same choice as the type picked in the light branch of the IO parameters.
+            const QJsonArray features = obj["features"].toArray();
+            if (hasFeature(features, "color_xy"))
+                itemChild = new QStandardItem("RGB");
+            else if (hasFeature(features, "brightness"))
+                itemChild = new QStandardItem("Dimmer");
+            else
+                itemChild = new QStandardItem("Light output");
         }
         else
             itemChild = new QStandardItem("");

@@ -45,7 +45,15 @@ QJsonObject state(const QString &prop = "state", const QString &on = "ON", const
 
 QJsonObject colorXy()
 {
-    return { { "type", "composite" }, { "name", "color_xy" }, { "property", "color" } };
+    return { { "type", "composite" }, { "name", "color_xy" }, { "property", "color" },
+             { "features", QJsonArray{ QJsonObject{ { "type", "numeric" }, { "name", "x" }, { "property", "x" } },
+                                       QJsonObject{ { "type", "numeric" }, { "name", "y" }, { "property", "y" } } } } };
+}
+
+QJsonObject stateValue(const QJsonValue &on, const QJsonValue &off)
+{
+    return { { "type", "binary" }, { "name", "state" }, { "property", "power" },
+             { "value_on", on }, { "value_off", off } };
 }
 
 QJsonObject brightness(int max = 0)
@@ -74,6 +82,10 @@ private slots:
     void aColorLampWithStateGetsTheStateParameters();
     void aColorLampWithoutStateHasNoStateParameters();
     void nonStandardStateValuesAreUsedAsIs();
+    void theColorPathsFollowTheAxes();
+    void aLampWithoutStateFallsBackToStateOnOff();
+    void nonTextValuesKeepTheirTypeInThePayloads();
+    void theListLabelsEveryLightKindOnce();
 
 private:
     Params pick(const QByteArray &devs);
@@ -293,6 +305,64 @@ void tst_Zigbee2mqtt::nonStandardStateValuesAreUsedAsIs()
     QCOMPARE(QString::fromStdString(rgb["off_value"]), QString("0"));
     QCOMPARE(QString::fromStdString(rgb["data_on"]), QString("{\"power\": \"1\"}"));
     QCOMPARE(QString::fromStdString(rgb["data_off"]), QString("{\"power\": \"0\"}"));
+}
+
+void tst_Zigbee2mqtt::theColorPathsFollowTheAxes()
+{
+    Params p = pick(lamp({ state(), brightness(), colorXy() }));
+    QCOMPARE(QString::fromStdString(p["path_x"]), QString("color/x"));
+    QCOMPARE(QString::fromStdString(p["path_y"]), QString("color/y"));
+}
+
+void tst_Zigbee2mqtt::aLampWithoutStateFallsBackToStateOnOff()
+{
+    Params p = pick(lamp({}));
+    QCOMPARE(QString::fromStdString(p["type"]), QString("MqttOutputLight"));
+    QCOMPARE(QString::fromStdString(p["path"]), QString("state"));
+    QCOMPARE(QString::fromStdString(p["on_value"]), QString("ON"));
+}
+
+void tst_Zigbee2mqtt::nonTextValuesKeepTheirTypeInThePayloads()
+{
+    Params b = pick(lamp({ stateValue(true, false) }));
+    QCOMPARE(QString::fromStdString(b["on_value"]), QString("true"));
+    QCOMPARE(QString::fromStdString(b["off_value"]), QString("false"));
+    QCOMPARE(QString::fromStdString(b["data"]), QString("{\"power\": __##VALUE##__}"));
+
+    Params n = pick(lamp({ stateValue(1, 0), brightness(), colorXy() }));
+    QCOMPARE(QString::fromStdString(n["on_value"]), QString("1"));
+    QCOMPARE(QString::fromStdString(n["off_value"]), QString("0"));
+    QCOMPARE(QString::fromStdString(n["data_on"]), QString("{\"power\": 1}"));
+    QCOMPARE(QString::fromStdString(n["data_off"]), QString("{\"power\": 0}"));
+    QCOMPARE(QString::fromStdString(n["data"]), QString("{\"color\":{\"x\":__##VALUE_X##__,\"y\":__##VALUE_Y##__},\"brightness\":__##VALUE_BRIGHTNESS##__}"));
+
+    Params sw = pick(QJsonDocument(QJsonArray{ QJsonObject{ { "type", "Router" }, { "friendly_name", "p" },
+        { "definition", QJsonObject{ { "exposes", QJsonArray{ QJsonObject{ { "type", "switch" },
+            { "features", QJsonArray{ stateValue(true, false) } } } } } } } } }).toJson());
+    QCOMPARE(QString::fromStdString(sw["on_value"]), QString("true"));
+    QCOMPARE(QString::fromStdString(sw["data"]), QString("{\"power\": __##VALUE##__}"));
+}
+
+void tst_Zigbee2mqtt::theListLabelsEveryLightKindOnce()
+{
+    const QList<QPair<QJsonArray, QString>> cases{
+        { { state() }, "Light output" }, { { state(), brightness() }, "Dimmer" },
+        { { brightness(), colorXy() }, "RGB" }, { { colorXy() }, "RGB" } };
+    for (const auto &c: cases)
+    {
+        FakeMqttBroker broker;
+        broker.retained << qMakePair(QString("zigbee2mqtt/bridge/devices"), lamp(c.first));
+        const quint16 port = broker.start();
+        DialogZigbee2mqtt d;
+        d.show();
+        fill(d, port, "", "");
+        QTest::mouseClick(d.findChild<QPushButton *>("pushButtonConnect"), Qt::LeftButton);
+        auto *model = qobject_cast<QStandardItemModel *>(d.findChild<QTreeView *>("treeDevices")->model());
+        QTRY_COMPARE(model->rowCount(), 1);
+        QCOMPARE(model->item(0)->rowCount(), 1);
+        QCOMPARE(model->item(0)->child(0, 1)->text(), c.second);
+        QVERIFY2(model->item(0)->child(0, 0)->text() != c.second, "name column must not be reused as type");
+    }
 }
 
 QTEST_MAIN(tst_Zigbee2mqtt)
