@@ -206,32 +206,62 @@ void DialogZigbee2mqtt::on_buttonBox_accepted()
         paramDevice.Add("topic_sub", "zigbee2mqtt/" + dev["friendly_name"].toString().toStdString());
         paramDevice.Add("topic_pub", "zigbee2mqtt/" + dev["friendly_name"].toString().toStdString() + "/set");
 
-        //check if dimmer or RGB
-        if (hasFeature(expose["features"].toArray(), "color_xy"))
+        const QJsonArray features = expose["features"].toArray();
+        const bool hasState = hasFeature(features, "state");
+
+        // Adds the state read path and the on/off commands shared by dimmer and RGB lights.
+        auto addStateParams = [&]()
+        {
+            QJsonObject st = getFeature(features, "state");
+            const QString prop = st["property"].toString("state");
+            const QString on = st["value_on"].toString("ON");
+            const QString off = st["value_off"].toString("OFF");
+            auto stateData = [&](const QString &v)
+            {
+                return QStringLiteral("{\"%1\": \"%2\"}").arg(prop, v).toStdString();
+            };
+
+            paramDevice.Add("path_state", prop.toStdString());
+            paramDevice.Add("on_value", on.toStdString());
+            paramDevice.Add("off_value", off.toStdString());
+            paramDevice.Add("data_on", stateData(on));
+            paramDevice.Add("data_off", stateData(off));
+        };
+
+        if (hasFeature(features, "color_xy"))
         {
             paramDevice.Add("type", "MqttOutputLightRGB");
 
-            QJsonObject feature = getFeature(expose["features"].toArray(), "brightness");
+            QJsonObject feature = getFeature(features, "brightness");
 
-            QString data;
-
-            if (hasFeature(expose["features"].toArray(), "color_xy"))
-                data = QStringLiteral("{\"color\":{\"x\":__##VALUE_X##__,\"y\":__##VALUE_Y##__},\"%1\":__##VALUE_BRIGHTNESS##__}")
-                           .arg(feature["property"].toString());
-            else
-                data = QStringLiteral("{\"color\":{\"hex\":\"__##VALUE_HEX##__\"},\"%1\":__##VALUE_BRIGHTNESS##__}")
-                           .arg(feature["property"].toString());
+            QString data = QStringLiteral("{\"color\":{\"x\":__##VALUE_X##__,\"y\":__##VALUE_Y##__},\"%1\":__##VALUE_BRIGHTNESS##__}")
+                               .arg(feature["property"].toString());
 
             paramDevice.Add("data", data.toStdString());
             paramDevice.Add("path_brightness", feature["property"].toString().toStdString());
             paramDevice.Add("path_x", "color/y");
             paramDevice.Add("path_y", "color/x");
+
+            if (hasState)
+                addStateParams();
+        }
+        else if (!hasFeature(features, "brightness"))
+        {
+            // On/off only light: the state feature is the command and the read value.
+            QJsonObject st = getFeature(features, "state");
+            const QString prop = st["property"].toString("state");
+
+            paramDevice.Add("type", "MqttOutputLight");
+            paramDevice.Add("on_value", st["value_on"].toString("ON").toStdString());
+            paramDevice.Add("off_value", st["value_off"].toString("OFF").toStdString());
+            paramDevice.Add("data", QStringLiteral("{\"%1\": \"__##VALUE##__\"}").arg(prop).toStdString());
+            paramDevice.Add("path", prop.toStdString());
         }
         else
         {
             paramDevice.Add("type", "MqttOutputLightDimmer");
 
-            QJsonObject feature = getFeature(expose["features"].toArray(), "brightness");
+            QJsonObject feature = getFeature(features, "brightness");
 
             QString data = QStringLiteral("{\"%1\": \"__##VALUE##__\"}")
                                .arg(feature["property"].toString());
@@ -245,23 +275,8 @@ void DialogZigbee2mqtt::on_buttonBox_accepted()
             paramDevice.Add("in_expr", ("x / " + factorStr).toStdString());
             paramDevice.Add("out_expr", ("x * " + factorStr).toStdString());
 
-            if (hasFeature(expose["features"].toArray(), "state"))
-            {
-                QJsonObject st = getFeature(expose["features"].toArray(), "state");
-                const QString prop = st["property"].toString("state");
-                const QString on = st["value_on"].toString("ON");
-                const QString off = st["value_off"].toString("OFF");
-                auto stateData = [&](const QString &v)
-                {
-                    return QStringLiteral("{\"%1\": \"%2\"}").arg(prop, v).toStdString();
-                };
-
-                paramDevice.Add("path_state", prop.toStdString());
-                paramDevice.Add("on_value", on.toStdString());
-                paramDevice.Add("off_value", off.toStdString());
-                paramDevice.Add("data_on", stateData(on));
-                paramDevice.Add("data_off", stateData(off));
-            }
+            if (hasState)
+                addStateParams();
         }
     }
 
