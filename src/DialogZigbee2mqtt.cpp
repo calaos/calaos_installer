@@ -262,6 +262,33 @@ void DialogZigbee2mqtt::on_buttonBox_accepted()
             paramDevice.Add("data_off", stateData(st["value_off"], "OFF"));
         };
 
+        // z2m reports color_temp in mired; the server defaults are 150-500 too.
+        auto addColorTempParams = [&](bool withColorMode)
+        {
+            if (!hasFeature(features, "color_temp"))
+                return;
+
+            QJsonObject ct = getFeature(features, "color_temp");
+            const QString prop = ct["property"].toString("color_temp");
+            double lo = ct["value_min"].toDouble(150);
+            double hi = ct["value_max"].toDouble(500);
+            // A broker-side range that is empty or not positive would be swapped or clamped by the server.
+            if (!(lo > 0 && lo < hi))
+            {
+                lo = 150;
+                hi = 500;
+            }
+
+            paramDevice.Add("path_color_temp", prop.toStdString());
+            paramDevice.Add("data_color_temp", QStringLiteral("{\"%1\":__##VALUE_COLOR_TEMP##__}")
+                                                   .arg(prop).toStdString());
+            paramDevice.Add("color_temp_unit", "mired");
+            paramDevice.Add("color_temp_min", QString::number(lo, 'g', 15).toStdString());
+            paramDevice.Add("color_temp_max", QString::number(hi, 'g', 15).toStdString());
+            if (withColorMode)
+                paramDevice.Add("path_color_mode", "color_mode");
+        };
+
         if (hasFeature(features, "color_xy"))
         {
             paramDevice.Add("type", "MqttOutputLightRGB");
@@ -278,6 +305,7 @@ void DialogZigbee2mqtt::on_buttonBox_accepted()
 
             if (hasState)
                 addStateParams();
+            addColorTempParams(true);
         }
         else if (!hasFeature(features, "brightness"))
         {
@@ -313,6 +341,7 @@ void DialogZigbee2mqtt::on_buttonBox_accepted()
 
             if (hasState)
                 addStateParams();
+            addColorTempParams(false);
         }
     }
 
