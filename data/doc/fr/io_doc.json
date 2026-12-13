@@ -1382,6 +1382,14 @@
                 "name": "set_blue 50"
             },
             {
+                "description": "Set the colour temperature in kelvin, clamped to the range of the light. Only for lights with colour temperature support",
+                "name": "set_ct 2700"
+            },
+            {
+                "description": "Set the colour temperature to a preset: warm (2700 K), neutral (4000 K) or cold (6500 K)",
+                "name": "set_ct warm"
+            },
+            {
                 "description": "Mettre le canal vert \u00e8 X pourcent",
                 "name": "set_green 50"
             },
@@ -3508,6 +3516,14 @@
                 "name": "set off 50"
             },
             {
+                "description": "Set the colour temperature in kelvin, clamped to the range of the light. Only for lights with colour temperature support",
+                "name": "set_ct 2700"
+            },
+            {
+                "description": "Set the colour temperature to a preset: warm (2700 K), neutral (4000 K) or cold (6500 K)",
+                "name": "set_ct warm"
+            },
+            {
                 "description": "Mettre \u00e8 jour l'\u00e9tat de la lumi\u00e8re interne sans une action r\u00e8elle. Ceci est utile lorsque vous avez mis \u00e8 jour l'\u00e9tat de la lumi\u00e8re \u00e8 partir d'une source externe.",
                 "name": "set_state 50"
             },
@@ -3680,6 +3696,14 @@
             {
                 "description": "Mettre le canal bleu \u00e8 X pourcent",
                 "name": "set_blue 50"
+            },
+            {
+                "description": "Set the colour temperature in kelvin, clamped to the range of the light. Only for lights with colour temperature support",
+                "name": "set_ct 2700"
+            },
+            {
+                "description": "Set the colour temperature to a preset: warm (2700 K), neutral (4000 K) or cold (6500 K)",
+                "name": "set_ct warm"
             },
             {
                 "description": "Mettre le canal vert \u00e8 X pourcent",
@@ -6687,6 +6711,14 @@
                 "name": "set off 50"
             },
             {
+                "description": "Set the colour temperature in kelvin, clamped to the range of the light. Only for lights with colour temperature support",
+                "name": "set_ct 2700"
+            },
+            {
+                "description": "Set the colour temperature to a preset: warm (2700 K), neutral (4000 K) or cold (6500 K)",
+                "name": "set_ct warm"
+            },
+            {
                 "description": "Mettre \u00e8 jour l'\u00e9tat de la lumi\u00e8re interne sans une action r\u00e8elle. Ceci est utile lorsque vous avez mis \u00e8 jour l'\u00e9tat de la lumi\u00e8re \u00e8 partir d'une source externe.",
                 "name": "set_state 50"
             },
@@ -6746,6 +6778,32 @@
                 "type": "string"
             },
             {
+                "description": "Highest colour temperature accepted by the light, in color_temp_unit. Default: 500 mired, or 6667 kelvin",
+                "mandatory": "false",
+                "name": "color_temp_max",
+                "readonly": "false",
+                "type": "int"
+            },
+            {
+                "description": "Lowest colour temperature accepted by the light, in color_temp_unit. Default: 150 mired, or 2000 kelvin",
+                "mandatory": "false",
+                "name": "color_temp_min",
+                "readonly": "false",
+                "type": "int"
+            },
+            {
+                "default": "mired",
+                "description": "Unit of the colour temperature on the broker. Default: mired",
+                "list_value": {
+                    "kelvin": "kelvin",
+                    "mired": "mired"
+                },
+                "mandatory": "false",
+                "name": "color_temp_unit",
+                "readonly": "false",
+                "type": "list"
+            },
+            {
                 "description": "If the connected status value is not directly available in the payload, you can use this parameter to convert the value from the path to a boolean. The value will be calculated as any valid mathematic expression. In the expression, the variable `value` is replaced with the raw value from path. If not set, the connected status will be read directly from the path. Example: \"value == 'connected'\" or \"value > 30 and value < 150\"",
                 "mandatory": "false",
                 "name": "connected_status_expr",
@@ -6770,6 +6828,13 @@
                 "description": "The data sent when publishing to topic. The __##VALUE##__ contained in data is substituted with the state (integer value) to be sent.",
                 "mandatory": "true",
                 "name": "data",
+                "readonly": "false",
+                "type": "string"
+            },
+            {
+                "description": "Payload published to set the colour temperature, for example {\"color_temp\":__##VALUE_COLOR_TEMP##__}. __##VALUE_COLOR_TEMP##__ is replaced by the value in the unit of color_temp_unit.",
+                "mandatory": "false",
+                "name": "data_color_temp",
                 "readonly": "false",
                 "type": "string"
             },
@@ -6935,6 +7000,13 @@
                 "type": "string"
             },
             {
+                "description": "Path of the colour temperature in the received message, for example `color_temp` with zigbee2mqtt. Colour temperature support is enabled only when this is set.",
+                "mandatory": "false",
+                "name": "path_color_temp",
+                "readonly": "false",
+                "type": "string"
+            },
+            {
                 "description": "Path of the on/off state in the received message (for example `state` with zigbee2mqtt). When the state is `off_value` the dimmer is at 0, whatever the brightness reported.",
                 "mandatory": "false",
                 "name": "path_state",
@@ -7064,6 +7136,14 @@
                 "name": "set_blue 50"
             },
             {
+                "description": "Set the colour temperature in kelvin, clamped to the range of the light. Only for lights with colour temperature support",
+                "name": "set_ct 2700"
+            },
+            {
+                "description": "Set the colour temperature to a preset: warm (2700 K), neutral (4000 K) or cold (6500 K)",
+                "name": "set_ct warm"
+            },
+            {
                 "description": "Mettre le canal vert \u00e8 X pourcent",
                 "name": "set_green 50"
             },
@@ -7139,6 +7219,32 @@
                 "type": "string"
             },
             {
+                "description": "Highest colour temperature accepted by the light, in color_temp_unit. Default: 500 mired, or 6667 kelvin",
+                "mandatory": "false",
+                "name": "color_temp_max",
+                "readonly": "false",
+                "type": "int"
+            },
+            {
+                "description": "Lowest colour temperature accepted by the light, in color_temp_unit. Default: 150 mired, or 2000 kelvin",
+                "mandatory": "false",
+                "name": "color_temp_min",
+                "readonly": "false",
+                "type": "int"
+            },
+            {
+                "default": "mired",
+                "description": "Unit of the colour temperature on the broker. Default: mired",
+                "list_value": {
+                    "kelvin": "kelvin",
+                    "mired": "mired"
+                },
+                "mandatory": "false",
+                "name": "color_temp_unit",
+                "readonly": "false",
+                "type": "list"
+            },
+            {
                 "description": "If the connected status value is not directly available in the payload, you can use this parameter to convert the value from the path to a boolean. The value will be calculated as any valid mathematic expression. In the expression, the variable `value` is replaced with the raw value from path. If not set, the connected status will be read directly from the path. Example: \"value == 'connected'\" or \"value > 30 and value < 150\"",
                 "mandatory": "false",
                 "name": "connected_status_expr",
@@ -7163,6 +7269,13 @@
                 "description": "The data sent when publishing color to topic. The __##VALUE_R##__  __##VALUE_G##__  __##VALUE_B##__ or __##VALUE_HEX##__ or __##VALUE_X##__ __##VALUE_Y##__ __##VALUE_BRIGHTNESS##__ contained in data is substituted with the color (integer value or #RRGGBB string value) to be sent.",
                 "mandatory": "true",
                 "name": "data",
+                "readonly": "false",
+                "type": "string"
+            },
+            {
+                "description": "Payload published to set the colour temperature, for example {\"color_temp\":__##VALUE_COLOR_TEMP##__}. __##VALUE_COLOR_TEMP##__ is replaced by the value in the unit of color_temp_unit.",
+                "mandatory": "false",
+                "name": "data_color_temp",
                 "readonly": "false",
                 "type": "string"
             },
@@ -7317,6 +7430,21 @@
                 "description": "The path where to found the brightness value in the mqtt payload. If payload if JSON, informations will be extracted depending on the path. for example 'brightness'",
                 "mandatory": "true",
                 "name": "path_brightness",
+                "readonly": "false",
+                "type": "string"
+            },
+            {
+                "default": "color_mode",
+                "description": "Path of the color mode in the received message. With zigbee2mqtt, `color_temp` means the light shows a white temperature, `hs` or `xy` a color. Default: color_mode",
+                "mandatory": "false",
+                "name": "path_color_mode",
+                "readonly": "false",
+                "type": "string"
+            },
+            {
+                "description": "Path of the colour temperature in the received message, for example `color_temp` with zigbee2mqtt. Colour temperature support is enabled only when this is set.",
+                "mandatory": "false",
+                "name": "path_color_temp",
                 "readonly": "false",
                 "type": "string"
             },
@@ -8135,6 +8263,14 @@
                 "name": "set off 50"
             },
             {
+                "description": "Set the colour temperature in kelvin, clamped to the range of the light. Only for lights with colour temperature support",
+                "name": "set_ct 2700"
+            },
+            {
+                "description": "Set the colour temperature to a preset: warm (2700 K), neutral (4000 K) or cold (6500 K)",
+                "name": "set_ct warm"
+            },
+            {
                 "description": "Mettre \u00e8 jour l'\u00e9tat de la lumi\u00e8re interne sans une action r\u00e8elle. Ceci est utile lorsque vous avez mis \u00e8 jour l'\u00e9tat de la lumi\u00e8re \u00e8 partir d'une source externe.",
                 "name": "set_state 50"
             },
@@ -8287,6 +8423,14 @@
             {
                 "description": "Mettre le canal bleu \u00e8 X pourcent",
                 "name": "set_blue 50"
+            },
+            {
+                "description": "Set the colour temperature in kelvin, clamped to the range of the light. Only for lights with colour temperature support",
+                "name": "set_ct 2700"
+            },
+            {
+                "description": "Set the colour temperature to a preset: warm (2700 K), neutral (4000 K) or cold (6500 K)",
+                "name": "set_ct warm"
             },
             {
                 "description": "Mettre le canal vert \u00e8 X pourcent",
@@ -11270,6 +11414,14 @@
                 "name": "set off 50"
             },
             {
+                "description": "Set the colour temperature in kelvin, clamped to the range of the light. Only for lights with colour temperature support",
+                "name": "set_ct 2700"
+            },
+            {
+                "description": "Set the colour temperature to a preset: warm (2700 K), neutral (4000 K) or cold (6500 K)",
+                "name": "set_ct warm"
+            },
+            {
                 "description": "Mettre \u00e8 jour l'\u00e9tat de la lumi\u00e8re interne sans une action r\u00e8elle. Ceci est utile lorsque vous avez mis \u00e8 jour l'\u00e9tat de la lumi\u00e8re \u00e8 partir d'une source externe.",
                 "name": "set_state 50"
             },
@@ -11459,6 +11611,14 @@
             {
                 "description": "Mettre le canal bleu \u00e8 X pourcent",
                 "name": "set_blue 50"
+            },
+            {
+                "description": "Set the colour temperature in kelvin, clamped to the range of the light. Only for lights with colour temperature support",
+                "name": "set_ct 2700"
+            },
+            {
+                "description": "Set the colour temperature to a preset: warm (2700 K), neutral (4000 K) or cold (6500 K)",
+                "name": "set_ct warm"
             },
             {
                 "description": "Mettre le canal vert \u00e8 X pourcent",
@@ -13350,6 +13510,14 @@
             {
                 "description": "Mettre le canal bleu \u00e8 X pourcent",
                 "name": "set_blue 50"
+            },
+            {
+                "description": "Set the colour temperature in kelvin, clamped to the range of the light. Only for lights with colour temperature support",
+                "name": "set_ct 2700"
+            },
+            {
+                "description": "Set the colour temperature to a preset: warm (2700 K), neutral (4000 K) or cold (6500 K)",
+                "name": "set_ct warm"
             },
             {
                 "description": "Mettre le canal vert \u00e8 X pourcent",

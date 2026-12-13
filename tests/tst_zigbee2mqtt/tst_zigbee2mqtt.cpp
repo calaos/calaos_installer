@@ -64,6 +64,16 @@ QJsonObject brightness(int max = 0)
     return o;
 }
 
+QJsonObject colorTemp(double lo = 0, double hi = 0)
+{
+    QJsonObject o{ { "type", "numeric" }, { "name", "color_temp" }, { "property", "color_temp" } };
+    if (lo)
+        o["value_min"] = lo;
+    if (hi)
+        o["value_max"] = hi;
+    return o;
+}
+
 }
 
 class tst_Zigbee2mqtt: public QObject
@@ -86,6 +96,12 @@ private slots:
     void aLampWithoutStateFallsBackToStateOnOff();
     void nonTextValuesKeepTheirTypeInThePayloads();
     void theListLabelsEveryLightKindOnce();
+    void aDimmerWithColorTempGetsTheBoundsOfTheExpose();
+    void aDimmerWithColorTempWithoutBoundsGetsTheDefaults();
+    void anInvalidColorTempRangeFallsBackToTheDefaults();
+    void aColorLampWithColorTempGetsTheModeAndTheBounds();
+    void lampsWithoutColorTempHaveNoColorTempParameters();
+    void aColorTempLampWithoutBrightnessStaysAPlainLight();
 
 private:
     Params pick(const QByteArray &devs);
@@ -206,6 +222,67 @@ void tst_Zigbee2mqtt::theBrokerIsRememberedOnceItTakesTheUser()
     QTRY_COMPARE(shown, QString("The broker at 127.0.0.1:%1 does not let this user read those topics.").arg(port));
     QCOMPARE(ConfigOptions::Instance().getMqttBrokerHost(), QString("127.0.0.1"));
     QCOMPARE(ConfigOptions::Instance().getMqttBrokerUser(), QString("zb"));
+}
+
+void tst_Zigbee2mqtt::aDimmerWithColorTempGetsTheBoundsOfTheExpose()
+{
+    Params p = pick(lamp({ state(), brightness(), colorTemp(153, 370) }));
+    QCOMPARE(QString::fromStdString(p["type"]), QString("MqttOutputLightDimmer"));
+    QCOMPARE(QString::fromStdString(p["path_color_temp"]), QString("color_temp"));
+    QCOMPARE(QString::fromStdString(p["data_color_temp"]),
+             QString("{\"color_temp\":__##VALUE_COLOR_TEMP##__}"));
+    QCOMPARE(QString::fromStdString(p["color_temp_unit"]), QString("mired"));
+    QCOMPARE(QString::fromStdString(p["color_temp_min"]), QString("153"));
+    QCOMPARE(QString::fromStdString(p["color_temp_max"]), QString("370"));
+    QVERIFY(!p.Exists("path_color_mode"));
+}
+
+void tst_Zigbee2mqtt::aDimmerWithColorTempWithoutBoundsGetsTheDefaults()
+{
+    Params p = pick(lamp({ brightness(), colorTemp() }));
+    QCOMPARE(QString::fromStdString(p["color_temp_min"]), QString("150"));
+    QCOMPARE(QString::fromStdString(p["color_temp_max"]), QString("500"));
+}
+
+void tst_Zigbee2mqtt::anInvalidColorTempRangeFallsBackToTheDefaults()
+{
+    for (const auto &r: { std::pair<double, double>{ 400, 200 }, { 300, 300 }, { -5, 300 } })
+    {
+        Params p = pick(lamp({ brightness(), colorTemp(r.first, r.second) }));
+        QCOMPARE(QString::fromStdString(p["color_temp_min"]), QString("150"));
+        QCOMPARE(QString::fromStdString(p["color_temp_max"]), QString("500"));
+    }
+}
+
+void tst_Zigbee2mqtt::aColorLampWithColorTempGetsTheModeAndTheBounds()
+{
+    Params p = pick(lamp({ state(), brightness(), colorXy(), colorTemp(153, 500) }));
+    QCOMPARE(QString::fromStdString(p["type"]), QString("MqttOutputLightRGB"));
+    QCOMPARE(QString::fromStdString(p["path_color_temp"]), QString("color_temp"));
+    QCOMPARE(QString::fromStdString(p["path_color_mode"]), QString("color_mode"));
+    QCOMPARE(QString::fromStdString(p["color_temp_min"]), QString("153"));
+    QCOMPARE(QString::fromStdString(p["color_temp_max"]), QString("500"));
+    QCOMPARE(QString::fromStdString(p["data_color_temp"]),
+             QString("{\"color_temp\":__##VALUE_COLOR_TEMP##__}"));
+}
+
+void tst_Zigbee2mqtt::lampsWithoutColorTempHaveNoColorTempParameters()
+{
+    for (const QByteArray &d: { lamp({ state(), brightness() }), lamp({ state(), brightness(), colorXy() }),
+                                lamp({ state() }) })
+    {
+        Params p = pick(d);
+        for (const char *k: { "path_color_temp", "data_color_temp", "color_temp_unit", "color_temp_min",
+                              "color_temp_max", "path_color_mode" })
+            QVERIFY2(!p.Exists(k), k);
+    }
+}
+
+void tst_Zigbee2mqtt::aColorTempLampWithoutBrightnessStaysAPlainLight()
+{
+    Params p = pick(lamp({ state(), colorTemp(153, 500) }));
+    QCOMPARE(QString::fromStdString(p["type"]), QString("MqttOutputLight"));
+    QVERIFY(!p.Exists("path_color_temp"));
 }
 
 Params tst_Zigbee2mqtt::pick(const QByteArray &devs)
