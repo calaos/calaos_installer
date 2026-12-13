@@ -348,6 +348,8 @@ down_blue 5 | Diminuer l'intensitè de X pourcent le canal bleu
  false | Éteindre la lumière 
  set #AA1294 | Définir la couleur. La couleur peut être reprèsentèe en utilisant la notation HTML: #AABBCC, rgb (50, 10, 30), hsl (11, 22, 33) 
  set_blue 50 | Mettre le canal bleu è X pourcent 
+ set_ct 2700 | Set the colour temperature in kelvin, clamped to the range of the light. Only for lights with colour temperature support 
+ set_ct warm | Set the colour temperature to a preset: warm (2700 K), neutral (4000 K) or cold (6500 K) 
  set_green 50 | Mettre le canal vert è X pourcent 
  set_red 50 | Mettre le canal rouge è X pourcent 
  set_state #AA1294 | Mettre è jour l'état de la lumière interne sans une action rèelle. Ceci est utile lorsque vous avez mis è jour l'état de la lumière è partir d'une source externe. 
@@ -940,6 +942,8 @@ down 5 | Diminuer l'intensitè de X pourcent
  impulse 500 200 500 200 | Allume la lumière avec un motif.<br>Ex: 500 200 500 200 signifie: VRAI pour 500ms, FAUX pour 200ms, VRAI pour 500ms, FAUX pour 200ms<br>Ex: 500 loop 200 300 signifie: VRAI pour 500ms, puis relancer les prochaines étapes è l'infini, FAUX pour 200ms, VRAI pour 300ms<br>Ex: 100 100 200 old signifie: clignote et reprend l'ancien état (avant le clignotement) 
  set 50 | Règlez l'intensitè lumineuse et allumez si la lumière est èteinte 
  set off 50 | Règlez la valeur de la lumière sans allumer. Ce sera l'intensitè lumineuse pour le prochaine allumage 
+ set_ct 2700 | Set the colour temperature in kelvin, clamped to the range of the light. Only for lights with colour temperature support 
+ set_ct warm | Set the colour temperature to a preset: warm (2700 K), neutral (4000 K) or cold (6500 K) 
  set_state 50 | Mettre è jour l'état de la lumière interne sans une action rèelle. Ceci est utile lorsque vous avez mis è jour l'état de la lumière è partir d'une source externe. 
  set_state false | Mettre è jour l'état de la lumière interne sans une action rèelle. Ceci est utile lorsque vous avez mis è jour l'état de la lumière è partir d'une source externe. 
  set_state true | Mettre è jour l'état de la lumière interne sans une action rèelle. Ceci est utile lorsque vous avez mis è jour l'état de la lumière è partir d'une source externe. 
@@ -993,6 +997,8 @@ down_blue 5 | Diminuer l'intensitè de X pourcent le canal bleu
  false | Éteindre la lumière 
  set #AA1294 | Définir la couleur. La couleur peut être reprèsentèe en utilisant la notation HTML: #AABBCC, rgb (50, 10, 30), hsl (11, 22, 33) 
  set_blue 50 | Mettre le canal bleu è X pourcent 
+ set_ct 2700 | Set the colour temperature in kelvin, clamped to the range of the light. Only for lights with colour temperature support 
+ set_ct warm | Set the colour temperature to a preset: warm (2700 K), neutral (4000 K) or cold (6500 K) 
  set_green 50 | Mettre le canal vert è X pourcent 
  set_red 50 | Mettre le canal rouge è X pourcent 
  set_state #AA1294 | Mettre è jour l'état de la lumière interne sans une action rèelle. Ceci est utile lorsque vous avez mis è jour l'état de la lumière è partir d'une source externe. 
@@ -1482,10 +1488,14 @@ Name | Label | Type | Mandatory | Description
 battery_expr |  | string | no | If the battery value is not directly available in the payload, you can use this parameter to calculate the battery value from the payload. The value will be calculated as any valid mathematic expression. In the expression, the variable x is replaced with the raw value from path. If not set, the battery value will be read directly from the path. Example: "x * 100 / 255"
 battery_path |  | string | no | The path where to find the battery status in the mqtt payload. If payload if JSON, informations will be extracted depending on the path. Array indices are their own path segment, written between square brackets: for example weather/[0]/description reads the description value of the first element of the weather array. If payload is simple json object, just try to use the key of the value you want to read, for example : {"battery":90} use "battery" as path. When this path is set, and the level drops below 30%. The battery reported should be in percent. Use `battery_expr` to adjust if required.
 battery_topic |  | string | no | The topic on witch to publish the battery status of the sensor. If not set, no battery status will be reported.
+color_temp_max |  | int | no | Highest colour temperature accepted by the light, in color_temp_unit. Default: 500 mired, or 6667 kelvin
+color_temp_min |  | int | no | Lowest colour temperature accepted by the light, in color_temp_unit. Default: 150 mired, or 2000 kelvin
+color_temp_unit |  | list | no | Unit of the colour temperature on the broker. Default: mired
 connected_status_expr |  | string | no | If the connected status value is not directly available in the payload, you can use this parameter to convert the value from the path to a boolean. The value will be calculated as any valid mathematic expression. In the expression, the variable `value` is replaced with the raw value from path. If not set, the connected status will be read directly from the path. Example: "value == 'connected'" or "value > 30 and value < 150"
 connected_status_path |  | string | no | The path where to find the connected status in the mqtt payload. If payload if JSON, informations will be extracted depending on the path. Array indices are their own path segment, written between square brackets: for example weather/[0]/description reads the description value of the first element of the weather array. If payload is simple json, just try to use the key of the value you want to read, for example : {"connected":true} use "connected" as path. The value should be a boolean. Use connected_status_expr to convert to a boolean
 connected_status_topic |  | string | no | The topic on witch to publish the connected status of the sensor. If not set, no connected status will be reported.
 data |  | string | yes | The data sent when publishing to topic. The __##VALUE##__ contained in data is substituted with the state (integer value) to be sent.
+data_color_temp |  | string | no | Payload published to set the colour temperature, for example {"color_temp":__##VALUE_COLOR_TEMP##__}. __##VALUE_COLOR_TEMP##__ is replaced by the value in the unit of color_temp_unit.
 data_off |  | string | no | Payload published to switch the light off, for example {"state": "OFF"}. Without it, a brightness of 0 is published.
 data_on |  | string | no | Payload published to switch the light on, for example {"state": "ON"}. Without it, the last brightness is published.
 enabled | Activé | bool | no | Activez l'entrée/sortie. Vrai par défaut. Ce paramètre est ajouté s'il n'est pas trouvé dans la configuration.
@@ -1507,6 +1517,7 @@ on_value |  | string | no | Value of the state read with `path_state` that means
 out_expr |  | string | no | Use a mathematical expression to convert the value of the percentage into a raw value. The variable `x` is replaced with the percent value. For example, if you want to convert a percent value of 0-100 to a brightness of 0-254, you can use `x * 2.54`.
 password |  | string | no | Mot de passe à utiliser pour l'authentification avec le broker MQTT. L'utilisateur doit être défini dans ce cas.
 path |  | string | yes | The path where to find the value in the mqtt payload. If payload if JSON, informations will be extracted depending on the path. Array indices are their own path segment, written between square brackets: for example weather/[0]/description reads the description value of the first element of the weather array. if payload is simple json, just try to use the key of the value you want to read, for example : {"temperature":14.23} use "temperature" as path
+path_color_temp |  | string | no | Path of the colour temperature in the received message, for example `color_temp` with zigbee2mqtt. Colour temperature support is enabled only when this is set.
 path_state |  | string | no | Path of the on/off state in the received message (for example `state` with zigbee2mqtt). When the state is `off_value` the dimmer is at 0, whatever the brightness reported.
 port |  | int | no | Port TCP du broker MQTT. La valeur par défaut est 1883
 topic_pub |  | string | yes | Sujet sur lequel publier.
@@ -1539,6 +1550,8 @@ down 5 | Diminuer l'intensitè de X pourcent
  impulse 500 200 500 200 | Allume la lumière avec un motif.<br>Ex: 500 200 500 200 signifie: VRAI pour 500ms, FAUX pour 200ms, VRAI pour 500ms, FAUX pour 200ms<br>Ex: 500 loop 200 300 signifie: VRAI pour 500ms, puis relancer les prochaines étapes è l'infini, FAUX pour 200ms, VRAI pour 300ms<br>Ex: 100 100 200 old signifie: clignote et reprend l'ancien état (avant le clignotement) 
  set 50 | Règlez l'intensitè lumineuse et allumez si la lumière est èteinte 
  set off 50 | Règlez la valeur de la lumière sans allumer. Ce sera l'intensitè lumineuse pour le prochaine allumage 
+ set_ct 2700 | Set the colour temperature in kelvin, clamped to the range of the light. Only for lights with colour temperature support 
+ set_ct warm | Set the colour temperature to a preset: warm (2700 K), neutral (4000 K) or cold (6500 K) 
  set_state 50 | Mettre è jour l'état de la lumière interne sans une action rèelle. Ceci est utile lorsque vous avez mis è jour l'état de la lumière è partir d'une source externe. 
  set_state false | Mettre è jour l'état de la lumière interne sans une action rèelle. Ceci est utile lorsque vous avez mis è jour l'état de la lumière è partir d'une source externe. 
  set_state true | Mettre è jour l'état de la lumière interne sans une action rèelle. Ceci est utile lorsque vous avez mis è jour l'état de la lumière è partir d'une source externe. 
@@ -1559,10 +1572,14 @@ Name | Label | Type | Mandatory | Description
 battery_expr |  | string | no | If the battery value is not directly available in the payload, you can use this parameter to calculate the battery value from the payload. The value will be calculated as any valid mathematic expression. In the expression, the variable x is replaced with the raw value from path. If not set, the battery value will be read directly from the path. Example: "x * 100 / 255"
 battery_path |  | string | no | The path where to find the battery status in the mqtt payload. If payload if JSON, informations will be extracted depending on the path. Array indices are their own path segment, written between square brackets: for example weather/[0]/description reads the description value of the first element of the weather array. If payload is simple json object, just try to use the key of the value you want to read, for example : {"battery":90} use "battery" as path. When this path is set, and the level drops below 30%. The battery reported should be in percent. Use `battery_expr` to adjust if required.
 battery_topic |  | string | no | The topic on witch to publish the battery status of the sensor. If not set, no battery status will be reported.
+color_temp_max |  | int | no | Highest colour temperature accepted by the light, in color_temp_unit. Default: 500 mired, or 6667 kelvin
+color_temp_min |  | int | no | Lowest colour temperature accepted by the light, in color_temp_unit. Default: 150 mired, or 2000 kelvin
+color_temp_unit |  | list | no | Unit of the colour temperature on the broker. Default: mired
 connected_status_expr |  | string | no | If the connected status value is not directly available in the payload, you can use this parameter to convert the value from the path to a boolean. The value will be calculated as any valid mathematic expression. In the expression, the variable `value` is replaced with the raw value from path. If not set, the connected status will be read directly from the path. Example: "value == 'connected'" or "value > 30 and value < 150"
 connected_status_path |  | string | no | The path where to find the connected status in the mqtt payload. If payload if JSON, informations will be extracted depending on the path. Array indices are their own path segment, written between square brackets: for example weather/[0]/description reads the description value of the first element of the weather array. If payload is simple json, just try to use the key of the value you want to read, for example : {"connected":true} use "connected" as path. The value should be a boolean. Use connected_status_expr to convert to a boolean
 connected_status_topic |  | string | no | The topic on witch to publish the connected status of the sensor. If not set, no connected status will be reported.
 data |  | string | yes | The data sent when publishing color to topic. The __##VALUE_R##__  __##VALUE_G##__  __##VALUE_B##__ or __##VALUE_HEX##__ or __##VALUE_X##__ __##VALUE_Y##__ __##VALUE_BRIGHTNESS##__ contained in data is substituted with the color (integer value or #RRGGBB string value) to be sent.
+data_color_temp |  | string | no | Payload published to set the colour temperature, for example {"color_temp":__##VALUE_COLOR_TEMP##__}. __##VALUE_COLOR_TEMP##__ is replaced by the value in the unit of color_temp_unit.
 data_off |  | string | no | Payload published to switch the light off, for example {"state": "OFF"}. Without it, a black color is published.
 data_on |  | string | no | Payload published to switch the light on, for example {"state": "ON"}. Published before the color when the light goes from off to on.
 enabled | Activé | bool | no | Activez l'entrée/sortie. Vrai par défaut. Ce paramètre est ajouté s'il n'est pas trouvé dans la configuration.
@@ -1583,6 +1600,8 @@ on_value |  | string | no | Value of the state read with `path_state` that means
 password |  | string | no | Mot de passe à utiliser pour l'authentification avec le broker MQTT. L'utilisateur doit être défini dans ce cas.
 path |  | string | yes | The path where to find the value in the mqtt payload. If payload if JSON, informations will be extracted depending on the path. Array indices are their own path segment, written between square brackets: for example weather/[0]/description reads the description value of the first element of the weather array. if payload is simple json, just try to use the key of the value you want to read, for example : {"temperature":14.23} use "temperature" as path
 path_brightness |  | string | yes | The path where to found the brightness value in the mqtt payload. If payload if JSON, informations will be extracted depending on the path. for example 'brightness'
+path_color_mode |  | string | no | Path of the color mode in the received message. With zigbee2mqtt, `color_temp` means the light shows a white temperature, `hs` or `xy` a color. Default: color_mode
+path_color_temp |  | string | no | Path of the colour temperature in the received message, for example `color_temp` with zigbee2mqtt. Colour temperature support is enabled only when this is set.
 path_state |  | string | no | Path of the on/off state in the received message (for example `state` with zigbee2mqtt). When the state is `off_value` the light is off, whatever the color reported.
 path_x |  | string | yes | The path where to found the X (X/Y Color space) value in the mqtt payload. If payload if JSON, informations will be extracted depending on the path. for example color/x, try to read the x value from the color object.
 path_y |  | string | yes | The path where to found the Y (X/Y Color space) value in the mqtt payload. If payload if JSON, informations will be extracted depending on the path. for example color/y, try to read the y value from the color object.
@@ -1615,6 +1634,8 @@ down_blue 5 | Diminuer l'intensitè de X pourcent le canal bleu
  false | Éteindre la lumière 
  set #AA1294 | Définir la couleur. La couleur peut être reprèsentèe en utilisant la notation HTML: #AABBCC, rgb (50, 10, 30), hsl (11, 22, 33) 
  set_blue 50 | Mettre le canal bleu è X pourcent 
+ set_ct 2700 | Set the colour temperature in kelvin, clamped to the range of the light. Only for lights with colour temperature support 
+ set_ct warm | Set the colour temperature to a preset: warm (2700 K), neutral (4000 K) or cold (6500 K) 
  set_green 50 | Mettre le canal vert è X pourcent 
  set_red 50 | Mettre le canal rouge è X pourcent 
  set_state #AA1294 | Mettre è jour l'état de la lumière interne sans une action rèelle. Ceci est utile lorsque vous avez mis è jour l'état de la lumière è partir d'une source externe. 
@@ -1785,6 +1806,8 @@ down 5 | Diminuer l'intensitè de X pourcent
  impulse 500 200 500 200 | Allume la lumière avec un motif.<br>Ex: 500 200 500 200 signifie: VRAI pour 500ms, FAUX pour 200ms, VRAI pour 500ms, FAUX pour 200ms<br>Ex: 500 loop 200 300 signifie: VRAI pour 500ms, puis relancer les prochaines étapes è l'infini, FAUX pour 200ms, VRAI pour 300ms<br>Ex: 100 100 200 old signifie: clignote et reprend l'ancien état (avant le clignotement) 
  set 50 | Règlez l'intensitè lumineuse et allumez si la lumière est èteinte 
  set off 50 | Règlez la valeur de la lumière sans allumer. Ce sera l'intensitè lumineuse pour le prochaine allumage 
+ set_ct 2700 | Set the colour temperature in kelvin, clamped to the range of the light. Only for lights with colour temperature support 
+ set_ct warm | Set the colour temperature to a preset: warm (2700 K), neutral (4000 K) or cold (6500 K) 
  set_state 50 | Mettre è jour l'état de la lumière interne sans une action rèelle. Ceci est utile lorsque vous avez mis è jour l'état de la lumière è partir d'une source externe. 
  set_state false | Mettre è jour l'état de la lumière interne sans une action rèelle. Ceci est utile lorsque vous avez mis è jour l'état de la lumière è partir d'une source externe. 
  set_state true | Mettre è jour l'état de la lumière interne sans une action rèelle. Ceci est utile lorsque vous avez mis è jour l'état de la lumière è partir d'une source externe. 
@@ -1833,6 +1856,8 @@ down_blue 5 | Diminuer l'intensitè de X pourcent le canal bleu
  false | Éteindre la lumière 
  set #AA1294 | Définir la couleur. La couleur peut être reprèsentèe en utilisant la notation HTML: #AABBCC, rgb (50, 10, 30), hsl (11, 22, 33) 
  set_blue 50 | Mettre le canal bleu è X pourcent 
+ set_ct 2700 | Set the colour temperature in kelvin, clamped to the range of the light. Only for lights with colour temperature support 
+ set_ct warm | Set the colour temperature to a preset: warm (2700 K), neutral (4000 K) or cold (6500 K) 
  set_green 50 | Mettre le canal vert è X pourcent 
  set_red 50 | Mettre le canal rouge è X pourcent 
  set_state #AA1294 | Mettre è jour l'état de la lumière interne sans une action rèelle. Ceci est utile lorsque vous avez mis è jour l'état de la lumière è partir d'une source externe. 
@@ -2546,6 +2571,8 @@ down_blue 5 | Diminuer l'intensitè de X pourcent le canal bleu
  false | Éteindre la lumière 
  set #AA1294 | Définir la couleur. La couleur peut être reprèsentèe en utilisant la notation HTML: #AABBCC, rgb (50, 10, 30), hsl (11, 22, 33) 
  set_blue 50 | Mettre le canal bleu è X pourcent 
+ set_ct 2700 | Set the colour temperature in kelvin, clamped to the range of the light. Only for lights with colour temperature support 
+ set_ct warm | Set the colour temperature to a preset: warm (2700 K), neutral (4000 K) or cold (6500 K) 
  set_green 50 | Mettre le canal vert è X pourcent 
  set_red 50 | Mettre le canal rouge è X pourcent 
  set_state #AA1294 | Mettre è jour l'état de la lumière interne sans une action rèelle. Ceci est utile lorsque vous avez mis è jour l'état de la lumière è partir d'une source externe. 
@@ -2865,6 +2892,8 @@ down 5 | Diminuer l'intensitè de X pourcent
  impulse 500 200 500 200 | Allume la lumière avec un motif.<br>Ex: 500 200 500 200 signifie: VRAI pour 500ms, FAUX pour 200ms, VRAI pour 500ms, FAUX pour 200ms<br>Ex: 500 loop 200 300 signifie: VRAI pour 500ms, puis relancer les prochaines étapes è l'infini, FAUX pour 200ms, VRAI pour 300ms<br>Ex: 100 100 200 old signifie: clignote et reprend l'ancien état (avant le clignotement) 
  set 50 | Règlez l'intensitè lumineuse et allumez si la lumière est èteinte 
  set off 50 | Règlez la valeur de la lumière sans allumer. Ce sera l'intensitè lumineuse pour le prochaine allumage 
+ set_ct 2700 | Set the colour temperature in kelvin, clamped to the range of the light. Only for lights with colour temperature support 
+ set_ct warm | Set the colour temperature to a preset: warm (2700 K), neutral (4000 K) or cold (6500 K) 
  set_state 50 | Mettre è jour l'état de la lumière interne sans une action rèelle. Ceci est utile lorsque vous avez mis è jour l'état de la lumière è partir d'une source externe. 
  set_state false | Mettre è jour l'état de la lumière interne sans une action rèelle. Ceci est utile lorsque vous avez mis è jour l'état de la lumière è partir d'une source externe. 
  set_state true | Mettre è jour l'état de la lumière interne sans une action rèelle. Ceci est utile lorsque vous avez mis è jour l'état de la lumière è partir d'une source externe. 
@@ -2925,6 +2954,8 @@ down_blue 5 | Diminuer l'intensitè de X pourcent le canal bleu
  false | Éteindre la lumière 
  set #AA1294 | Définir la couleur. La couleur peut être reprèsentèe en utilisant la notation HTML: #AABBCC, rgb (50, 10, 30), hsl (11, 22, 33) 
  set_blue 50 | Mettre le canal bleu è X pourcent 
+ set_ct 2700 | Set the colour temperature in kelvin, clamped to the range of the light. Only for lights with colour temperature support 
+ set_ct warm | Set the colour temperature to a preset: warm (2700 K), neutral (4000 K) or cold (6500 K) 
  set_green 50 | Mettre le canal vert è X pourcent 
  set_red 50 | Mettre le canal rouge è X pourcent 
  set_state #AA1294 | Mettre è jour l'état de la lumière interne sans une action rèelle. Ceci est utile lorsque vous avez mis è jour l'état de la lumière è partir d'une source externe. 
