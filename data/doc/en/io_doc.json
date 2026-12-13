@@ -1382,14 +1382,6 @@
                 "name": "set_blue 50"
             },
             {
-                "description": "Set the colour temperature in kelvin, clamped to the range of the light. Only for lights with colour temperature support",
-                "name": "set_ct 2700"
-            },
-            {
-                "description": "Set the colour temperature to a preset: warm (2700 K), neutral (4000 K) or cold (6500 K)",
-                "name": "set_ct warm"
-            },
-            {
                 "description": "Set green channel to X percent",
                 "name": "set_green 50"
             },
@@ -3516,14 +3508,6 @@
                 "name": "set off 50"
             },
             {
-                "description": "Set the colour temperature in kelvin, clamped to the range of the light. Only for lights with colour temperature support",
-                "name": "set_ct 2700"
-            },
-            {
-                "description": "Set the colour temperature to a preset: warm (2700 K), neutral (4000 K) or cold (6500 K)",
-                "name": "set_ct warm"
-            },
-            {
                 "description": "Update internal light state without starting real action. This is useful when having updating the light state from an external source.",
                 "name": "set_state 50"
             },
@@ -3696,14 +3680,6 @@
             {
                 "description": "Set blue channel to X percent",
                 "name": "set_blue 50"
-            },
-            {
-                "description": "Set the colour temperature in kelvin, clamped to the range of the light. Only for lights with colour temperature support",
-                "name": "set_ct 2700"
-            },
-            {
-                "description": "Set the colour temperature to a preset: warm (2700 K), neutral (4000 K) or cold (6500 K)",
-                "name": "set_ct warm"
             },
             {
                 "description": "Set green channel to X percent",
@@ -8263,14 +8239,6 @@
                 "name": "set off 50"
             },
             {
-                "description": "Set the colour temperature in kelvin, clamped to the range of the light. Only for lights with colour temperature support",
-                "name": "set_ct 2700"
-            },
-            {
-                "description": "Set the colour temperature to a preset: warm (2700 K), neutral (4000 K) or cold (6500 K)",
-                "name": "set_ct warm"
-            },
-            {
                 "description": "Update internal light state without starting real action. This is useful when having updating the light state from an external source.",
                 "name": "set_state 50"
             },
@@ -8423,14 +8391,6 @@
             {
                 "description": "Set blue channel to X percent",
                 "name": "set_blue 50"
-            },
-            {
-                "description": "Set the colour temperature in kelvin, clamped to the range of the light. Only for lights with colour temperature support",
-                "name": "set_ct 2700"
-            },
-            {
-                "description": "Set the colour temperature to a preset: warm (2700 K), neutral (4000 K) or cold (6500 K)",
-                "name": "set_ct warm"
             },
             {
                 "description": "Set green channel to X percent",
@@ -11414,14 +11374,6 @@
                 "name": "set off 50"
             },
             {
-                "description": "Set the colour temperature in kelvin, clamped to the range of the light. Only for lights with colour temperature support",
-                "name": "set_ct 2700"
-            },
-            {
-                "description": "Set the colour temperature to a preset: warm (2700 K), neutral (4000 K) or cold (6500 K)",
-                "name": "set_ct warm"
-            },
-            {
                 "description": "Update internal light state without starting real action. This is useful when having updating the light state from an external source.",
                 "name": "set_state 50"
             },
@@ -11611,14 +11563,6 @@
             {
                 "description": "Set blue channel to X percent",
                 "name": "set_blue 50"
-            },
-            {
-                "description": "Set the colour temperature in kelvin, clamped to the range of the light. Only for lights with colour temperature support",
-                "name": "set_ct 2700"
-            },
-            {
-                "description": "Set the colour temperature to a preset: warm (2700 K), neutral (4000 K) or cold (6500 K)",
-                "name": "set_ct warm"
             },
             {
                 "description": "Set green channel to X percent",
@@ -13510,14 +13454,6 @@
             {
                 "description": "Set blue channel to X percent",
                 "name": "set_blue 50"
-            },
-            {
-                "description": "Set the colour temperature in kelvin, clamped to the range of the light. Only for lights with colour temperature support",
-                "name": "set_ct 2700"
-            },
-            {
-                "description": "Set the colour temperature to a preset: warm (2700 K), neutral (4000 K) or cold (6500 K)",
-                "name": "set_ct warm"
             },
             {
                 "description": "Set green channel to X percent",

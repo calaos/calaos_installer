@@ -348,8 +348,6 @@ down_blue 5 | Decrease intensity by X percent of blue channel
  false | Switch the light off 
  set #AA1294 | Set color. Color can be represented by using HTML notation: #AABBCC, rgb(50, 10, 30), hsl(11, 22, 33) 
  set_blue 50 | Set blue channel to X percent 
- set_ct 2700 | Set the colour temperature in kelvin, clamped to the range of the light. Only for lights with colour temperature support 
- set_ct warm | Set the colour temperature to a preset: warm (2700 K), neutral (4000 K) or cold (6500 K) 
  set_green 50 | Set green channel to X percent 
  set_red 50 | Set red channel to X percent 
  set_state #AA1294 | Update internal light state without starting real action. This is useful when having updating the light state from an external source. 
@@ -942,8 +940,6 @@ down 5 | Decrease intensity by X percent
  impulse 500 200 500 200 | Do an impulse on light state with a pattern.<br>Ex: 500 200 500 200 means: TRUE for 500ms, FALSE for 200ms, TRUE for 500ms, FALSE for 200ms<br>Ex: 500 loop 200 300 means: TRUE for 500ms, then loop the next steps for infinite, FALSE for 200ms, TRUE for 300ms<br>Ex: 100 100 200 old means: blinks and then set to the old start state (before impulse starts) 
  set 50 | Set light intensity and swith on if light is off 
  set off 50 | Set light value without switching on. This will be the light intensity for the next ON 
- set_ct 2700 | Set the colour temperature in kelvin, clamped to the range of the light. Only for lights with colour temperature support 
- set_ct warm | Set the colour temperature to a preset: warm (2700 K), neutral (4000 K) or cold (6500 K) 
  set_state 50 | Update internal light state without starting real action. This is useful when having updating the light state from an external source. 
  set_state false | Update internal light state without starting real action. This is useful when having updating the light state from an external source. 
  set_state true | Update internal light state without starting real action. This is useful when having updating the light state from an external source. 
@@ -997,8 +993,6 @@ down_blue 5 | Decrease intensity by X percent of blue channel
  false | Switch the light off 
  set #AA1294 | Set color. Color can be represented by using HTML notation: #AABBCC, rgb(50, 10, 30), hsl(11, 22, 33) 
  set_blue 50 | Set blue channel to X percent 
- set_ct 2700 | Set the colour temperature in kelvin, clamped to the range of the light. Only for lights with colour temperature support 
- set_ct warm | Set the colour temperature to a preset: warm (2700 K), neutral (4000 K) or cold (6500 K) 
  set_green 50 | Set green channel to X percent 
  set_red 50 | Set red channel to X percent 
  set_state #AA1294 | Update internal light state without starting real action. This is useful when having updating the light state from an external source. 
@@ -1806,8 +1800,6 @@ down 5 | Decrease intensity by X percent
  impulse 500 200 500 200 | Do an impulse on light state with a pattern.<br>Ex: 500 200 500 200 means: TRUE for 500ms, FALSE for 200ms, TRUE for 500ms, FALSE for 200ms<br>Ex: 500 loop 200 300 means: TRUE for 500ms, then loop the next steps for infinite, FALSE for 200ms, TRUE for 300ms<br>Ex: 100 100 200 old means: blinks and then set to the old start state (before impulse starts) 
  set 50 | Set light intensity and swith on if light is off 
  set off 50 | Set light value without switching on. This will be the light intensity for the next ON 
- set_ct 2700 | Set the colour temperature in kelvin, clamped to the range of the light. Only for lights with colour temperature support 
- set_ct warm | Set the colour temperature to a preset: warm (2700 K), neutral (4000 K) or cold (6500 K) 
  set_state 50 | Update internal light state without starting real action. This is useful when having updating the light state from an external source. 
  set_state false | Update internal light state without starting real action. This is useful when having updating the light state from an external source. 
  set_state true | Update internal light state without starting real action. This is useful when having updating the light state from an external source. 
@@ -1856,8 +1848,6 @@ down_blue 5 | Decrease intensity by X percent of blue channel
  false | Switch the light off 
  set #AA1294 | Set color. Color can be represented by using HTML notation: #AABBCC, rgb(50, 10, 30), hsl(11, 22, 33) 
  set_blue 50 | Set blue channel to X percent 
- set_ct 2700 | Set the colour temperature in kelvin, clamped to the range of the light. Only for lights with colour temperature support 
- set_ct warm | Set the colour temperature to a preset: warm (2700 K), neutral (4000 K) or cold (6500 K) 
  set_green 50 | Set green channel to X percent 
  set_red 50 | Set red channel to X percent 
  set_state #AA1294 | Update internal light state without starting real action. This is useful when having updating the light state from an external source. 
@@ -2571,8 +2561,6 @@ down_blue 5 | Decrease intensity by X percent of blue channel
  false | Switch the light off 
  set #AA1294 | Set color. Color can be represented by using HTML notation: #AABBCC, rgb(50, 10, 30), hsl(11, 22, 33) 
  set_blue 50 | Set blue channel to X percent 
- set_ct 2700 | Set the colour temperature in kelvin, clamped to the range of the light. Only for lights with colour temperature support 
- set_ct warm | Set the colour temperature to a preset: warm (2700 K), neutral (4000 K) or cold (6500 K) 
  set_green 50 | Set green channel to X percent 
  set_red 50 | Set red channel to X percent 
  set_state #AA1294 | Update internal light state without starting real action. This is useful when having updating the light state from an external source. 
@@ -2892,8 +2880,6 @@ down 5 | Decrease intensity by X percent
  impulse 500 200 500 200 | Do an impulse on light state with a pattern.<br>Ex: 500 200 500 200 means: TRUE for 500ms, FALSE for 200ms, TRUE for 500ms, FALSE for 200ms<br>Ex: 500 loop 200 300 means: TRUE for 500ms, then loop the next steps for infinite, FALSE for 200ms, TRUE for 300ms<br>Ex: 100 100 200 old means: blinks and then set to the old start state (before impulse starts) 
  set 50 | Set light intensity and swith on if light is off 
  set off 50 | Set light value without switching on. This will be the light intensity for the next ON 
- set_ct 2700 | Set the colour temperature in kelvin, clamped to the range of the light. Only for lights with colour temperature support 
- set_ct warm | Set the colour temperature to a preset: warm (2700 K), neutral (4000 K) or cold (6500 K) 
  set_state 50 | Update internal light state without starting real action. This is useful when having updating the light state from an external source. 
  set_state false | Update internal light state without starting real action. This is useful when having updating the light state from an external source. 
  set_state true | Update internal light state without starting real action. This is useful when having updating the light state from an external source. 
@@ -2954,8 +2940,6 @@ down_blue 5 | Decrease intensity by X percent of blue channel
  false | Switch the light off 
  set #AA1294 | Set color. Color can be represented by using HTML notation: #AABBCC, rgb(50, 10, 30), hsl(11, 22, 33) 
  set_blue 50 | Set blue channel to X percent 
- set_ct 2700 | Set the colour temperature in kelvin, clamped to the range of the light. Only for lights with colour temperature support 
- set_ct warm | Set the colour temperature to a preset: warm (2700 K), neutral (4000 K) or cold (6500 K) 
  set_green 50 | Set green channel to X percent 
  set_red 50 | Set red channel to X percent 
  set_state #AA1294 | Update internal light state without starting real action. This is useful when having updating the light state from an external source. 

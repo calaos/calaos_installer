@@ -348,8 +348,6 @@ down_blue 5 | Diminuer l'intensitè de X pourcent le canal bleu
  false | Éteindre la lumière 
  set #AA1294 | Définir la couleur. La couleur peut être reprèsentèe en utilisant la notation HTML: #AABBCC, rgb (50, 10, 30), hsl (11, 22, 33) 
  set_blue 50 | Mettre le canal bleu è X pourcent 
- set_ct 2700 | Set the colour temperature in kelvin, clamped to the range of the light. Only for lights with colour temperature support 
- set_ct warm | Set the colour temperature to a preset: warm (2700 K), neutral (4000 K) or cold (6500 K) 
  set_green 50 | Mettre le canal vert è X pourcent 
  set_red 50 | Mettre le canal rouge è X pourcent 
  set_state #AA1294 | Mettre è jour l'état de la lumière interne sans une action rèelle. Ceci est utile lorsque vous avez mis è jour l'état de la lumière è partir d'une source externe. 
@@ -942,8 +940,6 @@ down 5 | Diminuer l'intensitè de X pourcent
  impulse 500 200 500 200 | Allume la lumière avec un motif.<br>Ex: 500 200 500 200 signifie: VRAI pour 500ms, FAUX pour 200ms, VRAI pour 500ms, FAUX pour 200ms<br>Ex: 500 loop 200 300 signifie: VRAI pour 500ms, puis relancer les prochaines étapes è l'infini, FAUX pour 200ms, VRAI pour 300ms<br>Ex: 100 100 200 old signifie: clignote et reprend l'ancien état (avant le clignotement) 
  set 50 | Règlez l'intensitè lumineuse et allumez si la lumière est èteinte 
  set off 50 | Règlez la valeur de la lumière sans allumer. Ce sera l'intensitè lumineuse pour le prochaine allumage 
- set_ct 2700 | Set the colour temperature in kelvin, clamped to the range of the light. Only for lights with colour temperature support 
- set_ct warm | Set the colour temperature to a preset: warm (2700 K), neutral (4000 K) or cold (6500 K) 
  set_state 50 | Mettre è jour l'état de la lumière interne sans une action rèelle. Ceci est utile lorsque vous avez mis è jour l'état de la lumière è partir d'une source externe. 
  set_state false | Mettre è jour l'état de la lumière interne sans une action rèelle. Ceci est utile lorsque vous avez mis è jour l'état de la lumière è partir d'une source externe. 
  set_state true | Mettre è jour l'état de la lumière interne sans une action rèelle. Ceci est utile lorsque vous avez mis è jour l'état de la lumière è partir d'une source externe. 
@@ -997,8 +993,6 @@ down_blue 5 | Diminuer l'intensitè de X pourcent le canal bleu
  false | Éteindre la lumière 
  set #AA1294 | Définir la couleur. La couleur peut être reprèsentèe en utilisant la notation HTML: #AABBCC, rgb (50, 10, 30), hsl (11, 22, 33) 
  set_blue 50 | Mettre le canal bleu è X pourcent 
- set_ct 2700 | Set the colour temperature in kelvin, clamped to the range of the light. Only for lights with colour temperature support 
- set_ct warm | Set the colour temperature to a preset: warm (2700 K), neutral (4000 K) or cold (6500 K) 
  set_green 50 | Mettre le canal vert è X pourcent 
  set_red 50 | Mettre le canal rouge è X pourcent 
  set_state #AA1294 | Mettre è jour l'état de la lumière interne sans une action rèelle. Ceci est utile lorsque vous avez mis è jour l'état de la lumière è partir d'une source externe. 
@@ -1806,8 +1800,6 @@ down 5 | Diminuer l'intensitè de X pourcent
  impulse 500 200 500 200 | Allume la lumière avec un motif.<br>Ex: 500 200 500 200 signifie: VRAI pour 500ms, FAUX pour 200ms, VRAI pour 500ms, FAUX pour 200ms<br>Ex: 500 loop 200 300 signifie: VRAI pour 500ms, puis relancer les prochaines étapes è l'infini, FAUX pour 200ms, VRAI pour 300ms<br>Ex: 100 100 200 old signifie: clignote et reprend l'ancien état (avant le clignotement) 
  set 50 | Règlez l'intensitè lumineuse et allumez si la lumière est èteinte 
  set off 50 | Règlez la valeur de la lumière sans allumer. Ce sera l'intensitè lumineuse pour le prochaine allumage 
- set_ct 2700 | Set the colour temperature in kelvin, clamped to the range of the light. Only for lights with colour temperature support 
- set_ct warm | Set the colour temperature to a preset: warm (2700 K), neutral (4000 K) or cold (6500 K) 
  set_state 50 | Mettre è jour l'état de la lumière interne sans une action rèelle. Ceci est utile lorsque vous avez mis è jour l'état de la lumière è partir d'une source externe. 
  set_state false | Mettre è jour l'état de la lumière interne sans une action rèelle. Ceci est utile lorsque vous avez mis è jour l'état de la lumière è partir d'une source externe. 
  set_state true | Mettre è jour l'état de la lumière interne sans une action rèelle. Ceci est utile lorsque vous avez mis è jour l'état de la lumière è partir d'une source externe. 
@@ -1856,8 +1848,6 @@ down_blue 5 | Diminuer l'intensitè de X pourcent le canal bleu
  false | Éteindre la lumière 
  set #AA1294 | Définir la couleur. La couleur peut être reprèsentèe en utilisant la notation HTML: #AABBCC, rgb (50, 10, 30), hsl (11, 22, 33) 
  set_blue 50 | Mettre le canal bleu è X pourcent 
- set_ct 2700 | Set the colour temperature in kelvin, clamped to the range of the light. Only for lights with colour temperature support 
- set_ct warm | Set the colour temperature to a preset: warm (2700 K), neutral (4000 K) or cold (6500 K) 
  set_green 50 | Mettre le canal vert è X pourcent 
  set_red 50 | Mettre le canal rouge è X pourcent 
  set_state #AA1294 | Mettre è jour l'état de la lumière interne sans une action rèelle. Ceci est utile lorsque vous avez mis è jour l'état de la lumière è partir d'une source externe. 
@@ -2571,8 +2561,6 @@ down_blue 5 | Diminuer l'intensitè de X pourcent le canal bleu
  false | Éteindre la lumière 
  set #AA1294 | Définir la couleur. La couleur peut être reprèsentèe en utilisant la notation HTML: #AABBCC, rgb (50, 10, 30), hsl (11, 22, 33) 
  set_blue 50 | Mettre le canal bleu è X pourcent 
- set_ct 2700 | Set the colour temperature in kelvin, clamped to the range of the light. Only for lights with colour temperature support 
- set_ct warm | Set the colour temperature to a preset: warm (2700 K), neutral (4000 K) or cold (6500 K) 
  set_green 50 | Mettre le canal vert è X pourcent 
  set_red 50 | Mettre le canal rouge è X pourcent 
  set_state #AA1294 | Mettre è jour l'état de la lumière interne sans une action rèelle. Ceci est utile lorsque vous avez mis è jour l'état de la lumière è partir d'une source externe. 
@@ -2892,8 +2880,6 @@ down 5 | Diminuer l'intensitè de X pourcent
  impulse 500 200 500 200 | Allume la lumière avec un motif.<br>Ex: 500 200 500 200 signifie: VRAI pour 500ms, FAUX pour 200ms, VRAI pour 500ms, FAUX pour 200ms<br>Ex: 500 loop 200 300 signifie: VRAI pour 500ms, puis relancer les prochaines étapes è l'infini, FAUX pour 200ms, VRAI pour 300ms<br>Ex: 100 100 200 old signifie: clignote et reprend l'ancien état (avant le clignotement) 
  set 50 | Règlez l'intensitè lumineuse et allumez si la lumière est èteinte 
  set off 50 | Règlez la valeur de la lumière sans allumer. Ce sera l'intensitè lumineuse pour le prochaine allumage 
- set_ct 2700 | Set the colour temperature in kelvin, clamped to the range of the light. Only for lights with colour temperature support 
- set_ct warm | Set the colour temperature to a preset: warm (2700 K), neutral (4000 K) or cold (6500 K) 
  set_state 50 | Mettre è jour l'état de la lumière interne sans une action rèelle. Ceci est utile lorsque vous avez mis è jour l'état de la lumière è partir d'une source externe. 
  set_state false | Mettre è jour l'état de la lumière interne sans une action rèelle. Ceci est utile lorsque vous avez mis è jour l'état de la lumière è partir d'une source externe. 
  set_state true | Mettre è jour l'état de la lumière interne sans une action rèelle. Ceci est utile lorsque vous avez mis è jour l'état de la lumière è partir d'une source externe. 
@@ -2954,8 +2940,6 @@ down_blue 5 | Diminuer l'intensitè de X pourcent le canal bleu
  false | Éteindre la lumière 
  set #AA1294 | Définir la couleur. La couleur peut être reprèsentèe en utilisant la notation HTML: #AABBCC, rgb (50, 10, 30), hsl (11, 22, 33) 
  set_blue 50 | Mettre le canal bleu è X pourcent 
- set_ct 2700 | Set the colour temperature in kelvin, clamped to the range of the light. Only for lights with colour temperature support 
- set_ct warm | Set the colour temperature to a preset: warm (2700 K), neutral (4000 K) or cold (6500 K) 
  set_green 50 | Mettre le canal vert è X pourcent 
  set_red 50 | Mettre le canal rouge è X pourcent 
  set_state #AA1294 | Mettre è jour l'état de la lumière interne sans une action rèelle. Ceci est utile lorsque vous avez mis è jour l'état de la lumière è partir d'une source externe. 
