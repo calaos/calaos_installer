@@ -91,31 +91,78 @@ if (-not $karchiveDll) { Write-Error "KArchive DLL not found in $KARCHIVE_PREFIX
 Write-Host "KArchive DLL: $karchiveDll"
 Copy-Item $karchiveDll -Destination $STAGING_DIR
 
-# --- Copy MSYS2 runtime DLLs (compression/crypto libs needed by KArchive) ---
-Write-Host "`n=== Copying MSYS2 runtime DLLs ===" -ForegroundColor Cyan
+# --- Bundle the real import closure of every shipped binary ---
+# A fixed DLL list drifts as MSYS2 updates (zlib's DLL became libz-1.dll and shipped missing).
+Write-Host "`n=== Resolving DLL dependencies ===" -ForegroundColor Cyan
 $MSYS2_BIN = "C:/msys64/mingw64/bin"
-# OpenSSL's DLL name carries its major version (libcrypto-3-x64.dll, libcrypto-4-x64.dll...),
-# so match by glob rather than a fixed name.
-$msys2Patterns = @(
-    "libbz2-1.dll",
-    "zlib1.dll",
-    "liblzma-5.dll",
-    "libzstd.dll",
-    "libcrypto-*-x64.dll",
-    "libssl-*-x64.dll"
-)
-$missing = @()
-foreach ($pattern in $msys2Patterns) {
-    $found = @(Get-ChildItem -Path $MSYS2_BIN -Filter $pattern -File -ErrorAction SilentlyContinue)
-    if ($found.Count -eq 0) { $missing += $pattern; continue }
-    foreach ($dll in $found) {
-        Write-Host "Copying $($dll.Name)"
-        Copy-Item $dll.FullName -Destination $STAGING_DIR
+$OBJDUMP = Join-Path $MSYS2_BIN "objdump.exe"
+if (-not (Test-Path $OBJDUMP)) { Write-Error "objdump not found: $OBJDUMP"; exit 1 }
+
+# Qt's MinGW runtime DLLs normally come from windeployqt; its bin dir is a last-resort source.
+$searchDirs = @($MSYS2_BIN, (Join-Path $KARCHIVE_PREFIX "bin")) +
+    @($env:PATH -split ";" | Where-Object { $_ -match "mingw" -and (Test-Path $_) })
+$sysDir = Join-Path $env:WINDIR "System32"
+
+function Get-DllImport([string]$file) {
+    & $OBJDUMP -p $file | ForEach-Object {
+        if ($_ -match "^\s*DLL Name:\s*(\S+)") { $Matches[1] }
     }
 }
+
+# Windows resolves system DLLs itself; api-ms-win-* and ext-ms-* are virtual and have no file.
+function Test-SystemDll([string]$name) {
+    $name -match "^(api|ext)-ms-" -or (Test-Path (Join-Path $sysDir $name))
+}
+
+$scanned = @{}
+$missing = @{}
+do {
+    $pending = @(Get-ChildItem -Path $STAGING_DIR -Recurse -File |
+        Where-Object { $_.Extension -in ".exe", ".dll" -and -not $scanned.ContainsKey($_.FullName) })
+    foreach ($bin in $pending) {
+        $scanned[$bin.FullName] = $true
+        foreach ($dep in (Get-DllImport $bin.FullName | Sort-Object -Unique)) {
+            if (Test-Path (Join-Path $STAGING_DIR $dep)) { continue }
+            if (Test-SystemDll $dep) { continue }
+            $src = $searchDirs | ForEach-Object { Join-Path $_ $dep } | Where-Object { Test-Path $_ } | Select-Object -First 1
+            if ($src) {
+                Write-Host "Copying $dep (needed by $($bin.Name))"
+                Copy-Item $src -Destination $STAGING_DIR
+            } else {
+                $missing["$dep"] = $bin.Name
+            }
+        }
+    }
+} while ($pending.Count -gt 0)
 if ($missing.Count -gt 0) {
-    Write-Error "Required DLL(s) not found in ${MSYS2_BIN}: $($missing -join ', ')"
+    $list = ($missing.GetEnumerator() | ForEach-Object { "$($_.Key) (needed by $($_.Value))" }) -join ", "
+    Write-Error "Required DLL(s) not found: $list"
     exit 1
+}
+
+# --- Smoke launch with a PATH free of MSYS2/Qt ---
+# A missing import makes the loader exit at once with an NTSTATUS (0xC0000135...); a healthy GUI
+# keeps running, and an ordinary early exit (config, QML) is not a packaging failure.
+Write-Host "`n=== Smoke launch ===" -ForegroundColor Cyan
+$env:QT_QPA_PLATFORM = "offscreen"
+$savedPath = $env:PATH
+$env:PATH = "$sysDir;$env:WINDIR"
+try {
+    foreach ($exe in @("calaos_installer.exe", "calaos_machinecreator.exe")) {
+        $proc = Start-Process -FilePath (Join-Path $STAGING_DIR $exe) -WorkingDirectory $STAGING_DIR -PassThru
+        if ($proc.WaitForExit(8000)) {
+            $code = [uint32]($proc.ExitCode -band 0xFFFFFFFF)
+            if ($code -ge 0xC0000000) {
+                Write-Error ("{0} failed to load, exit code 0x{1:X8}" -f $exe, $code)
+                exit 1
+            }
+        } else {
+            Stop-Process -Id $proc.Id -Force
+        }
+        Write-Host "$exe starts"
+    }
+} finally {
+    $env:PATH = $savedPath
 }
 
 # --- Build Inno Setup installer ---
