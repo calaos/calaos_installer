@@ -95,8 +95,10 @@ Copy-Item $karchiveDll -Destination $STAGING_DIR
 # A fixed DLL list drifts as MSYS2 updates (zlib's DLL became libz-1.dll and shipped missing).
 Write-Host "`n=== Resolving DLL dependencies ===" -ForegroundColor Cyan
 $MSYS2_BIN = "C:/msys64/mingw64/bin"
-$OBJDUMP = Join-Path $MSYS2_BIN "objdump.exe"
-if (-not (Test-Path $OBJDUMP)) { Write-Error "objdump not found: $OBJDUMP"; exit 1 }
+# binutils comes with the Qt MinGW toolchain on PATH; MSYS2 does not install it here.
+$objdumpCmd = Get-Command objdump.exe -ErrorAction SilentlyContinue | Select-Object -First 1
+$OBJDUMP = if ($objdumpCmd) { $objdumpCmd.Source } else { Join-Path $MSYS2_BIN "objdump.exe" }
+if (-not (Test-Path $OBJDUMP)) { Write-Error "objdump not found (PATH or $MSYS2_BIN)"; exit 1 }
 
 # Qt's MinGW runtime DLLs normally come from windeployqt; its bin dir is a last-resort source.
 $searchDirs = @($MSYS2_BIN, (Join-Path $KARCHIVE_PREFIX "bin")) +
