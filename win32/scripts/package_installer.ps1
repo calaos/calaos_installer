@@ -106,14 +106,24 @@ $searchDirs = @($MSYS2_BIN, (Join-Path $KARCHIVE_PREFIX "bin")) +
 $sysDir = Join-Path $env:WINDIR "System32"
 
 function Get-DllImport([string]$file) {
-    & $OBJDUMP -p $file | ForEach-Object {
+    $out = & $OBJDUMP -p $file
+    if ($LASTEXITCODE) { throw "objdump failed on $file" }
+    $out | ForEach-Object {
         if ($_ -match "^\s*DLL Name:\s*(\S+)") { $Matches[1] }
     }
 }
 
 # Windows resolves system DLLs itself; api-ms-win-* and ext-ms-* are virtual and have no file.
+# "System" means present in this runner's System32, which a clean PC may lack: log each one.
+$systemSeen = @{}
 function Test-SystemDll([string]$name) {
-    $name -match "^(api|ext)-ms-" -or (Test-Path (Join-Path $sysDir $name))
+    if ($name -match "^(api|ext)-ms-") { return $true }
+    if (-not (Test-Path (Join-Path $sysDir $name))) { return $false }
+    if (-not $systemSeen.ContainsKey($name)) {
+        $systemSeen[$name] = $true
+        Write-Host "Not bundled, found in runner System32: $name"
+    }
+    $true
 }
 
 $scanned = @{}
@@ -146,16 +156,30 @@ if ($missing.Count -gt 0) {
 # A missing import makes the loader exit at once with an NTSTATUS (0xC0000135...); a healthy GUI
 # keeps running, and an ordinary early exit (config, QML) is not a packaging failure.
 Write-Host "`n=== Smoke launch ===" -ForegroundColor Cyan
-$env:QT_QPA_PLATFORM = "offscreen"
-$savedPath = $env:PATH
-$env:PATH = "$sysDir;$env:WINDIR"
+
+# ExitCode is a signed Int32: NTSTATUS errors 0xC0000000-0xFFFFFFFF are -1073741824..-1. An
+# unknown ($null) code is a failure, not a pass.
+function Test-LoaderFailure($exitCode) {
+    $null -eq $exitCode -or ($exitCode -ge -1073741824 -and $exitCode -lt 0)
+}
+
+# Qt paths from install-qt-action would let a plugin missed by windeployqt load from the Qt install.
+$launchEnv = "PATH", "QT_QPA_PLATFORM", "QT_PLUGIN_PATH", "QT_QPA_PLATFORM_PLUGIN_PATH",
+    "QML2_IMPORT_PATH", "QML_IMPORT_PATH"
+$savedEnv = @{}
+foreach ($name in $launchEnv) { $savedEnv[$name] = [Environment]::GetEnvironmentVariable($name) }
 try {
+    foreach ($name in $launchEnv) { [Environment]::SetEnvironmentVariable($name, $null) }
+    $env:QT_QPA_PLATFORM = "offscreen"
+    $env:PATH = "$sysDir;$env:WINDIR"
     foreach ($exe in @("calaos_installer.exe", "calaos_machinecreator.exe")) {
         $proc = Start-Process -FilePath (Join-Path $STAGING_DIR $exe) -WorkingDirectory $STAGING_DIR -PassThru
+        # Without an open handle, ExitCode stays $null once a fast-failing process is gone.
+        $null = $proc.Handle
         if ($proc.WaitForExit(8000)) {
-            $code = [uint32]($proc.ExitCode -band 0xFFFFFFFF)
-            if ($code -ge 0xC0000000) {
-                Write-Error ("{0} failed to load, exit code 0x{1:X8}" -f $exe, $code)
+            if (Test-LoaderFailure $proc.ExitCode) {
+                Write-Error ("{0} failed to load, exit code {1}" -f $exe,
+                    $(if ($null -eq $proc.ExitCode) { "unknown" } else { '0x{0:X8}' -f $proc.ExitCode }))
                 exit 1
             }
         } else {
@@ -164,7 +188,7 @@ try {
         Write-Host "$exe starts"
     }
 } finally {
-    $env:PATH = $savedPath
+    foreach ($name in $launchEnv) { [Environment]::SetEnvironmentVariable($name, $savedEnv[$name]) }
 }
 
 # --- Build Inno Setup installer ---

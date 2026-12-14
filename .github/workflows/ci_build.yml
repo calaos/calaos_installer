@@ -70,7 +70,7 @@ jobs:
         id: karchive-cache
         with:
           path: C:/karchive
-          # Built against Qt's headers and MSYS2's OpenSSL, zlib, zstd and xz: a Qt or MSYS2 library update
+          # Built against Qt's headers and MSYS2's OpenSSL, zlib, zstd, xz and bzip2: a Qt or MSYS2 library update
           # rebuilds it (libKF6Archive.dll imports a versioned libcrypto-N-x64.dll).
           key: karchive-kf6-mingw64-qt${{ env.QT_VERSION }}-openssl${{ env.OPENSSL_VERSION }}-${{ env.MSYS2_LIBS }}-${{ hashFiles('win32/scripts/build_karchive.ps1') }}
 
