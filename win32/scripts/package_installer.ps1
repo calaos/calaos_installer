@@ -91,31 +91,104 @@ if (-not $karchiveDll) { Write-Error "KArchive DLL not found in $KARCHIVE_PREFIX
 Write-Host "KArchive DLL: $karchiveDll"
 Copy-Item $karchiveDll -Destination $STAGING_DIR
 
-# --- Copy MSYS2 runtime DLLs (compression/crypto libs needed by KArchive) ---
-Write-Host "`n=== Copying MSYS2 runtime DLLs ===" -ForegroundColor Cyan
+# --- Bundle the real import closure of every shipped binary ---
+# A fixed DLL list drifts as MSYS2 updates (zlib's DLL became libz-1.dll and shipped missing).
+Write-Host "`n=== Resolving DLL dependencies ===" -ForegroundColor Cyan
 $MSYS2_BIN = "C:/msys64/mingw64/bin"
-# OpenSSL's DLL name carries its major version (libcrypto-3-x64.dll, libcrypto-4-x64.dll...),
-# so match by glob rather than a fixed name.
-$msys2Patterns = @(
-    "libbz2-1.dll",
-    "zlib1.dll",
-    "liblzma-5.dll",
-    "libzstd.dll",
-    "libcrypto-*-x64.dll",
-    "libssl-*-x64.dll"
-)
-$missing = @()
-foreach ($pattern in $msys2Patterns) {
-    $found = @(Get-ChildItem -Path $MSYS2_BIN -Filter $pattern -File -ErrorAction SilentlyContinue)
-    if ($found.Count -eq 0) { $missing += $pattern; continue }
-    foreach ($dll in $found) {
-        Write-Host "Copying $($dll.Name)"
-        Copy-Item $dll.FullName -Destination $STAGING_DIR
+# binutils comes with the Qt MinGW toolchain on PATH; MSYS2 does not install it here.
+$objdumpCmd = Get-Command objdump.exe -ErrorAction SilentlyContinue | Select-Object -First 1
+$OBJDUMP = if ($objdumpCmd) { $objdumpCmd.Source } else { Join-Path $MSYS2_BIN "objdump.exe" }
+if (-not (Test-Path $OBJDUMP)) { Write-Error "objdump not found (PATH or $MSYS2_BIN)"; exit 1 }
+
+# Qt's MinGW runtime DLLs normally come from windeployqt; its bin dir is a last-resort source.
+$searchDirs = @($MSYS2_BIN, (Join-Path $KARCHIVE_PREFIX "bin")) +
+    @($env:PATH -split ";" | Where-Object { $_ -match "mingw" -and (Test-Path $_) })
+$sysDir = Join-Path $env:WINDIR "System32"
+
+function Get-DllImport([string]$file) {
+    $out = & $OBJDUMP -p $file
+    if ($LASTEXITCODE) { throw "objdump failed on $file" }
+    $out | ForEach-Object {
+        if ($_ -match "^\s*DLL Name:\s*(\S+)") { $Matches[1] }
     }
 }
+
+# Windows resolves system DLLs itself; api-ms-win-* and ext-ms-* are virtual and have no file.
+# "System" means present in this runner's System32, which a clean PC may lack: log each one.
+$systemSeen = @{}
+function Test-SystemDll([string]$name) {
+    if ($name -match "^(api|ext)-ms-") { return $true }
+    if (-not (Test-Path (Join-Path $sysDir $name))) { return $false }
+    if (-not $systemSeen.ContainsKey($name)) {
+        $systemSeen[$name] = $true
+        Write-Host "Not bundled, found in runner System32: $name"
+    }
+    $true
+}
+
+$scanned = @{}
+$missing = @{}
+do {
+    $pending = @(Get-ChildItem -Path $STAGING_DIR -Recurse -File |
+        Where-Object { $_.Extension -in ".exe", ".dll" -and -not $scanned.ContainsKey($_.FullName) })
+    foreach ($bin in $pending) {
+        $scanned[$bin.FullName] = $true
+        foreach ($dep in (Get-DllImport $bin.FullName | Sort-Object -Unique)) {
+            if (Test-Path (Join-Path $STAGING_DIR $dep)) { continue }
+            if (Test-SystemDll $dep) { continue }
+            $src = $searchDirs | ForEach-Object { Join-Path $_ $dep } | Where-Object { Test-Path $_ } | Select-Object -First 1
+            if ($src) {
+                Write-Host "Copying $dep (needed by $($bin.Name))"
+                Copy-Item $src -Destination $STAGING_DIR
+            } else {
+                $missing["$dep"] = $bin.Name
+            }
+        }
+    }
+} while ($pending.Count -gt 0)
 if ($missing.Count -gt 0) {
-    Write-Error "Required DLL(s) not found in ${MSYS2_BIN}: $($missing -join ', ')"
+    $list = ($missing.GetEnumerator() | ForEach-Object { "$($_.Key) (needed by $($_.Value))" }) -join ", "
+    Write-Error "Required DLL(s) not found: $list"
     exit 1
+}
+
+# --- Smoke launch with a PATH free of MSYS2/Qt ---
+# A missing import makes the loader exit at once with an NTSTATUS (0xC0000135...); a healthy GUI
+# keeps running, and an ordinary early exit (config, QML) is not a packaging failure.
+Write-Host "`n=== Smoke launch ===" -ForegroundColor Cyan
+
+# ExitCode is a signed Int32: NTSTATUS errors 0xC0000000-0xFFFFFFFF are -1073741824..-1. An
+# unknown ($null) code is a failure, not a pass.
+function Test-LoaderFailure($exitCode) {
+    $null -eq $exitCode -or ($exitCode -ge -1073741824 -and $exitCode -lt 0)
+}
+
+# Qt paths from install-qt-action would let a plugin missed by windeployqt load from the Qt install.
+$launchEnv = "PATH", "QT_QPA_PLATFORM", "QT_PLUGIN_PATH", "QT_QPA_PLATFORM_PLUGIN_PATH",
+    "QML2_IMPORT_PATH", "QML_IMPORT_PATH"
+$savedEnv = @{}
+foreach ($name in $launchEnv) { $savedEnv[$name] = [Environment]::GetEnvironmentVariable($name) }
+try {
+    foreach ($name in $launchEnv) { [Environment]::SetEnvironmentVariable($name, $null) }
+    $env:QT_QPA_PLATFORM = "offscreen"
+    $env:PATH = "$sysDir;$env:WINDIR"
+    foreach ($exe in @("calaos_installer.exe", "calaos_machinecreator.exe")) {
+        $proc = Start-Process -FilePath (Join-Path $STAGING_DIR $exe) -WorkingDirectory $STAGING_DIR -PassThru
+        # Without an open handle, ExitCode stays $null once a fast-failing process is gone.
+        $null = $proc.Handle
+        if ($proc.WaitForExit(8000)) {
+            if (Test-LoaderFailure $proc.ExitCode) {
+                Write-Error ("{0} failed to load, exit code {1}" -f $exe,
+                    $(if ($null -eq $proc.ExitCode) { "unknown" } else { '0x{0:X8}' -f $proc.ExitCode }))
+                exit 1
+            }
+        } else {
+            Stop-Process -Id $proc.Id -Force
+        }
+        Write-Host "$exe starts"
+    }
+} finally {
+    foreach ($name in $launchEnv) { [Environment]::SetEnvironmentVariable($name, $savedEnv[$name]) }
 }
 
 # --- Build Inno Setup installer ---
