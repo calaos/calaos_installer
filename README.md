@@ -234,4 +234,4 @@ lupdate calaos_installer.pro
 
 ## License
 
-GPL-3.0-or-later. Copyright © Raoul Hecky and the Calaos contributors.
+GPL-3.0-or-later (see [LICENSE](LICENSE)). Copyright © Raoul Hecky and the Calaos contributors.
